@@ -10,4 +10,4 @@ Sevdiklerini aramayı, doğum günlerini ve evlilik yıldönümlerini hatırlata
 - Hesapla giriş yapınca kişiler Supabase'de saklanır ("ne izledim" projesinde ayrı `hatirsor` tablosu; Film Arşivi'nden ayrı oturum, Hatır Sor üyeleri Film Arşivi üye listesinde görünmez), her cihazda aynı liste görünür; giriş yapılmazsa telefonda kalır
 - Kurulum: `supabase-kurulum.sql` dosyasını Supabase SQL Editor'da bir kez çalıştır
 
-Canlı adres: https://hakan1birlik-byte.github.io/hat-rsor/
+Canlı adres: https://hakan1birlik-byte.github.io/hatirsor/
