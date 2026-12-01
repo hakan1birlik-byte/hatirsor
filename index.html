@@ -360,10 +360,10 @@ function aradim(id){
 }
 
 /* ---------- Supabase: hesap ve bulut eşitleme ---------- */
-// "ne izledim" projesi (Film Arşivi ile aynı hesaplar). Tablo kurulumu: supabase-kurulum.sql
+// "ne izledim" projesi; Film Arşivi'nden ayrı oturum, ayrı tablo, üyeler app='hatirsor' ile işaretli. Kurulum: supabase-kurulum.sql
 const SB_URL='https://cbbqkkqqkabnragkbpao.supabase.co',SB_KEY='sb_publishable_0x0M_FSvqrnG9p6_Ah8aHw_U7n8XGH1';
 let db=null,kul=null,gt=null;
-try{if(window.supabase)db=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){db=null}
+try{if(window.supabase)db=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'hatirsor-oturum'}})}catch(e){db=null}
 const syncYaz=t=>{$('sync').textContent=t?' · '+t:''};
 const tabloYok=er=>/relation|does not exist|schema cache|not find the table/i.test(er&&er.message||'');
 function gonderPlanla(){if(!kul)return;ls.set('hatirsor-bekleyen','1');clearTimeout(gt);gt=setTimeout(gonder,700);}
@@ -399,7 +399,7 @@ async function oturumBaslat(){
 }
 function girisFormu(kayit){
   ac(`<h3 style="margin:0;font-size:24px">${kayit?'Hesap oluştur':'Giriş yap'}</h3>
-  <p class="sub" style="margin:6px 2px 0">Kişilerin hesabına kaydedilir; hangi telefondan girersen gir aynı listeyi görürsün. Film Arşivi hesabınla da girebilirsin.</p>
+  <p class="sub" style="margin:6px 2px 0">Kişilerin hesabına kaydedilir; hangi telefondan girersen gir aynı listeyi görürsün.</p>
   <form id="gf" data-kayit="${kayit?1:''}">
    <label for="g1">E-posta</label><input id="g1" type="email" required autocomplete="email" inputmode="email">
    <label for="g2">Şifre${kayit?' (en az 6 karakter)':''}</label><input id="g2" type="password" minlength="6" required autocomplete="${kayit?'new-password':'current-password'}">
@@ -413,7 +413,7 @@ async function girisYap(f){
   const email=$('g1').value.trim(),password=$('g2').value,kayit=!!f.dataset.kayit,b=f.querySelector('[type=submit]');
   b.disabled=true;$('gh').textContent='Bekle…';
   try{
-    const r=kayit?await db.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}}):await db.auth.signInWithPassword({email,password});
+    const r=kayit?await db.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0],data:{app:'hatirsor'}}}):await db.auth.signInWithPassword({email,password});
     if(r.error)throw r.error;
     if(!r.data.session){$('gh').textContent='Hesabın oluştu. E-postana gelen bağlantıya tıklayıp onayladıktan sonra giriş yap.';b.disabled=false;return;}
     kul=r.data.session.user;kapat();bildir('Hoş geldin! Kişilerin artık bulutta.');await cek();ciz();
