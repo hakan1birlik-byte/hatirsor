@@ -1,0 +1,17 @@
+{
+  "name": "Hatır Sor",
+  "short_name": "Hatır Sor",
+  "description": "Sevdiklerini aramayı, doğum günlerini ve evlilik yıldönümlerini hatırlatır; ne yazacağını bilemediğinde hazır mesajlar sunar.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e8471f",
+  "theme_color": "#e8471f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
