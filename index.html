@@ -109,7 +109,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
 <header>
   <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 8h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H17l-8 7v-7H6a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="#fff"/><path d="M20 26s-7-4.3-7-8.6A3.6 3.6 0 0 1 20 15a3.6 3.6 0 0 1 7 2.4C27 21.7 20 26 20 26z" fill="#e8471f"/></svg>Hatır Sor
   <button class="gear" id="ayar" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
-  <div class="date" id="today"></div>
+  <div class="date"><span id="today"></span><span id="sync"></span></div>
   <h1 id="hero">Bugün kimin hatırını soracaksın?</h1>
   <div class="note" id="note" hidden>Şu an örnek kişileri görüyorsun. Ayarlar'dan silip kendi kişilerini ekleyebilirsin.</div>
 </header>
@@ -150,6 +150,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
 <div class="shade" id="shade"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tundo">Geri al</button></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 {
 const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -188,7 +189,8 @@ const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 let K;try{K=JSON.parse(ls.get('hatirsor-v1'))}catch(e){}
 if(!Array.isArray(K))K=[];
 let ORNEK=ls.get('hatirsor-ornek')=='1';
-const kaydet=()=>{
+const kaydet=()=>{yerelKaydet();if(!ORNEK)gonderPlanla();};
+const yerelKaydet=()=>{
   ls.set('hatirsor-v1',JSON.stringify(K));ls.set('hatirsor-ornek',ORNEK?'1':'0');
   // Bildirimleri hazırlayan arka plan çalışanı da okuyabilsin diye bir kopya
   if('caches' in window)caches.open('hs-data').then(c=>c.put('data.json',new Response(JSON.stringify(K),{headers:{'Content-Type':'application/json'}}))).catch(()=>{});
@@ -229,7 +231,7 @@ function bugun(){
   if(!K.length){
     $('hero').textContent='Hoş geldin! Sevdiklerini ekleyerek başla';
     $('t-bugun').innerHTML=`<div class="welcome"><h3>İlk kişini ekle</h3><div class="sub">Kimi ne sıklıkla aramak istediğini, doğum günlerini ve yıldönümlerini gir; sıra gelince sana hatırlatayım.</div>
-     <div class="acts">${'contacts' in navigator&&'select' in navigator.contacts?'<button class="btn or" data-rehber>Telefon rehberinden seç</button>':''}<button class="btn" data-yeni>Elle kişi ekle</button><button class="btn line" data-ornek>Önce örnek kişilerle göz at</button></div></div>`;
+     <div class="acts">${db&&!kul?'<button class="btn or" data-giris>Hesabınla giriş yap</button>':''}${'contacts' in navigator&&'select' in navigator.contacts?'<button class="btn or" data-rehber>Telefon rehberinden seç</button>':''}<button class="btn" data-yeni>Elle kişi ekle</button><button class="btn line" data-ornek>Önce örnek kişilerle göz at</button></div></div>`;
     return;
   }
   const ev=olaylar(30),bug=ev.filter(e=>e.gun==0),yak=ev.filter(e=>e.gun>0);
@@ -357,6 +359,76 @@ function aradim(id){
   bildir(`${k.name} kaydedildi · sonraki arama ${gun(add(T,k.every))}`,()=>{K=JSON.parse(once_);kaydet();ciz();if($('shade').classList.contains('on'))detay(id)});
 }
 
+/* ---------- Supabase: hesap ve bulut eşitleme ---------- */
+// "ne izledim" projesi (Film Arşivi ile aynı hesaplar). Tablo kurulumu: supabase-kurulum.sql
+const SB_URL='https://cbbqkkqqkabnragkbpao.supabase.co',SB_KEY='sb_publishable_0x0M_FSvqrnG9p6_Ah8aHw_U7n8XGH1';
+let db=null,kul=null,gt=null;
+try{if(window.supabase)db=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){db=null}
+const syncYaz=t=>{$('sync').textContent=t?' · '+t:''};
+const tabloYok=er=>/relation|does not exist|schema cache|not find the table/i.test(er&&er.message||'');
+function gonderPlanla(){if(!kul)return;ls.set('hatirsor-bekleyen','1');clearTimeout(gt);gt=setTimeout(gonder,700);}
+async function gonder(){
+  if(!db||!kul||ORNEK)return;
+  syncYaz('kaydediliyor…');
+  const {data,error}=await db.from('hatirsor').upsert({user_id:kul.id,kisiler:K,updated_at:new Date().toISOString()}).select('updated_at').single();
+  if(error){syncYaz(tabloYok(error)?'bulut kurulmadı':'çevrimdışı');if(tabloYok(error))bildir('Supabase tablosu henüz kurulmamış');return;}
+  ls.set('hatirsor-sync',data.updated_at);ls.set('hatirsor-bekleyen','0');syncYaz('bulutta');
+}
+async function cek(elle){
+  if(!db||!kul)return;
+  syncYaz('eşitleniyor…');
+  const {data,error}=await db.from('hatirsor').select('kisiler,updated_at').maybeSingle();
+  if(error){syncYaz(tabloYok(error)?'bulut kurulmadı':'çevrimdışı');if(tabloYok(error)||elle)bildir(tabloYok(error)?'Supabase tablosu henüz kurulmamış':'Buluta ulaşılamadı');return;}
+  if(ls.get('hatirsor-kul')!==kul.id){ // bu telefonda bu hesapla ilk giriş: iki listeyi birleştir
+    const bulut=data&&Array.isArray(data.kisiler)?data.kisiler:[],yerel=ORNEK?[]:K;
+    let mid=Math.max(0,...bulut.map(k=>+k.id||0));
+    const ek=yerel.filter(y=>!bulut.some(b=>b.name==y.name)).map(y=>({...y,id:++mid}));
+    K=[...bulut,...ek];ORNEK=false;ls.set('hatirsor-kul',kul.id);yerelKaydet();ciz();
+    if(!data||ek.length)await gonder();else{ls.set('hatirsor-sync',data.updated_at);ls.set('hatirsor-bekleyen','0');syncYaz('bulutta');}
+    if(ek.length&&bulut.length)bildir('Bu telefondaki '+ek.length+' kişi hesabına eklendi');
+    return;
+  }
+  if(ls.get('hatirsor-bekleyen')=='1')return gonder(); // gönderilmemiş değişiklik varsa önce o
+  if(data&&data.updated_at!==ls.get('hatirsor-sync')){K=Array.isArray(data.kisiler)?data.kisiler:[];ORNEK=false;ls.set('hatirsor-sync',data.updated_at);yerelKaydet();ciz();}
+  syncYaz('bulutta');if(elle)bildir('Liste güncel');
+}
+async function oturumBaslat(){
+  if(!db)return;
+  try{const {data}=await db.auth.getSession();kul=data.session?data.session.user:null}catch(e){kul=null}
+  ciz();if(kul)cek();
+}
+function girisFormu(kayit){
+  ac(`<h3 style="margin:0;font-size:24px">${kayit?'Hesap oluştur':'Giriş yap'}</h3>
+  <p class="sub" style="margin:6px 2px 0">Kişilerin hesabına kaydedilir; hangi telefondan girersen gir aynı listeyi görürsün. Film Arşivi hesabınla da girebilirsin.</p>
+  <form id="gf" data-kayit="${kayit?1:''}">
+   <label for="g1">E-posta</label><input id="g1" type="email" required autocomplete="email" inputmode="email">
+   <label for="g2">Şifre${kayit?' (en az 6 karakter)':''}</label><input id="g2" type="password" minlength="6" required autocomplete="${kayit?'new-password':'current-password'}">
+   <p class="hint" id="gh" role="alert"></p>
+   <div class="acts"><button class="btn or" type="submit">${kayit?'Hesap oluştur':'Giriş yap'}</button></div>
+   <div class="acts"><button class="btn line" type="button" data-gecis>${kayit?'Zaten hesabım var':'Yeni hesap oluştur'}</button><button class="btn line" type="button" data-close>Vazgeç</button></div>
+  </form>`);
+  setTimeout(()=>$('g1').focus(),50);
+}
+async function girisYap(f){
+  const email=$('g1').value.trim(),password=$('g2').value,kayit=!!f.dataset.kayit,b=f.querySelector('[type=submit]');
+  b.disabled=true;$('gh').textContent='Bekle…';
+  try{
+    const r=kayit?await db.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}}):await db.auth.signInWithPassword({email,password});
+    if(r.error)throw r.error;
+    if(!r.data.session){$('gh').textContent='Hesabın oluştu. E-postana gelen bağlantıya tıklayıp onayladıktan sonra giriş yap.';b.disabled=false;return;}
+    kul=r.data.session.user;kapat();bildir('Hoş geldin! Kişilerin artık bulutta.');await cek();ciz();
+  }catch(er){
+    const m=er.message||'';
+    $('gh').textContent=/Invalid login/i.test(m)?'E-posta ya da şifre hatalı.':/registered|exists/i.test(m)?'Bu e-postayla zaten hesap var, giriş yap.':/confirm/i.test(m)?'Önce e-postandaki onay bağlantısına tıkla.':'Olmadı: '+m;
+    b.disabled=false;
+  }
+}
+async function cikis(){
+  try{await db.auth.signOut()}catch(e){}
+  kul=null;K=[];ORNEK=false;['hatirsor-kul','hatirsor-sync','hatirsor-bekleyen'].forEach(k=>ls.set(k,''));
+  yerelKaydet();kapat();syncYaz('');ciz();bildir('Çıkış yapıldı. Kişilerin hesabında duruyor.');
+}
+
 /* ---------- Telefon rehberi (Android Chrome) ---------- */
 const REHBER='contacts' in navigator&&'select' in navigator.contacts;
 $('rehber').hidden=!REHBER;
@@ -433,7 +505,9 @@ function ayarlar(){
    <p style="margin-top:10px">Bildirimler: uygulama her gün kimi araman ve kimin özel günü olduğunu söyler.</p>${bil}
    <p style="margin-top:10px">Takvim: doğum günleri ve yıldönümleri telefonunun takvimine her yıl tekrar eden, sabah 09:00 uyarılı etkinlik olarak eklenir.</p>
    <button class="btn" data-ics>Takvime aktar</button>
-   <p style="margin-top:10px">Kişilerin yalnızca bu telefonda saklanır. Telefon değiştirirken yedek al.</p>
+   <p style="margin-top:10px">${kul?'Hesap: '+esc(kul.email)+'. Kişilerin bulutta saklanır; hangi telefondan girersen gir aynı listeyi görürsün.':db?'Giriş yaparsan kişilerin bulutta saklanır ve telefon değişse de kaybolmaz.':'Bulut bağlantısı kurulamadı; kişilerin şimdilik bu telefonda.'}</p>
+   ${kul?'<button class="btn" data-esitle>Şimdi eşitle</button><button class="btn line" data-cikis>Çıkış yap</button>':db?'<button class="btn or" data-giris>Giriş yap / hesap oluştur</button>':''}
+   <p style="margin-top:10px">Yedek dosyası: istersen ayrıca telefonuna da yedek al.</p>
    <button class="btn line" data-yedek>Yedek dosyası indir</button>
    <button class="btn line" data-yukle>Yedekten geri yükle</button>
    ${ORNEK?'<button class="btn line" data-temizle>Örnek kişileri sil</button>':K.length?'<button class="btn line" data-hepsil>Tüm kişileri sil</button>':''}
@@ -447,6 +521,10 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-open],a');if(!t)return;
   const d=t.dataset;
   if('rehber' in d)return rehberdenEkle();
+  if('giris' in d)return girisFormu(false);
+  if('gecis' in d)return girisFormu(!$('gf').dataset.kayit);
+  if('esitle' in d){kapat();return cek(true);}
+  if('cikis' in d)return cikis();
   if('doldur' in d)return rehberdenDoldur();
   if('yeni' in d)return form();
   if('ornek' in d){K=ornek();ORNEK=true;kaydet();return ciz();}
@@ -480,7 +558,7 @@ document.addEventListener('keydown',e=>{
 $('shade').addEventListener('click',e=>{if(e.target.id=='shade')kapat()});
 $('sheet').addEventListener('change',e=>{if(e.target.id=='dsik'){const k=byId(+e.target.dataset.id);k.every=+e.target.value;kaydet();ciz();detay(k.id);}});
 $('sheet').addEventListener('submit',e=>{
-  e.preventDefault();const f=new FormData(e.target),id=+e.target.dataset.id;
+  e.preventDefault();if(e.target.id=='gf')return girisYap(e.target);const f=new FormData(e.target),id=+e.target.dataset.id;
   let temiz=false;if(!id&&ORNEK){K=[];ORNEK=false;temiz=true;}
   const k=byId(id)||{id:Math.max(0,...K.map(x=>x.id))+1,hist:[],start:iso(T)};
   k.name=f.get('name').trim();k.hitap=f.get('hitap').trim();k.rel=f.get('rel');k.phone=f.get('phone').trim();
@@ -498,14 +576,15 @@ $('mcopy').addEventListener('click',()=>{
   (navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>bildir('Mesaj kopyalandı')).catch(()=>{ta.select();bildir('Metni seçtim, kopyalayabilirsin')});
 });
 $('tundo').addEventListener('click',()=>{if(geri)geri();geri=null;$('toast').classList.remove('on');});
-ciz();kaydet();
+ciz();yerelKaydet();oturumBaslat();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').then(()=>{
     if('Notification' in window&&Notification.permission=='granted'){bildirimKur();setTimeout(()=>swMesaj('bildir'),1500);}
   }).catch(()=>{});
 }
 // Gece yarısını geçince ekran yeni güne göre yenilensin
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){const n=new Date();n.setHours(0,0,0,0);if(n-T)location.reload();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const n=new Date();n.setHours(0,0,0,0);if(n-T)return location.reload();cek();}});
+addEventListener('online',()=>cek());
 }
 </script>
 </body>
