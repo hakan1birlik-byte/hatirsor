@@ -1,5 +1,5 @@
 // Hatır Sor – service worker: çevrimdışı çalışma + günlük hatırlatma bildirimi
-const SURUM = 'hatirsor-v7';
+const SURUM = 'hatirsor-v8';
 const KABUK = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png'];
 
 self.addEventListener('install', e => {
@@ -58,6 +58,21 @@ async function bildirimGoster(zorla) {
   await c.put('son-bildirim', new Response(bugun));
 }
 
+// Sunucudan gelen sabah bildirimi (içeriksiz): özeti telefondaki kayıtlı veriden çıkarır, her zaman bir bildirim gösterir
+self.addEventListener('push', e => {
+  e.waitUntil((async () => {
+    let govde = 'Bugün hatırını soracakların var. Açıp bakmak ister misin?';
+    try {
+      const c = await caches.open('hs-data'); const r = await c.match('data.json');
+      if (r) { const { kutla, ara } = ozet(await r.json()); const s = [];
+        if (kutla.length) s.push('Bugün: ' + kutla.join(', '));
+        if (ara.length) s.push('Arama sırası: ' + ara.slice(0, 4).join(', ') + (ara.length > 4 ? ' ve ' + (ara.length - 4) + ' kişi daha' : ''));
+        if (s.length) govde = s.join('\n');
+        await c.put('son-bildirim', new Response(iso(gunBasi()))); }
+    } catch (_) {}
+    await self.registration.showNotification('Hatır Sor', { body: govde, icon: './icons/icon-192.png', badge: './icons/badge-96.png', tag: 'gunluk', renotify: true });
+  })());
+});
 self.addEventListener('periodicsync', e => { if (e.tag === 'hatirsor-gunluk') e.waitUntil(bildirimGoster(false)); });
 self.addEventListener('message', e => { if (e.data === 'bildir') e.waitUntil(bildirimGoster(false)); if (e.data === 'deneme') e.waitUntil(bildirimGoster(true)); });
 self.addEventListener('notificationclick', e => {

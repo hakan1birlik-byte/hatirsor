@@ -589,7 +589,7 @@ async function oturumBaslat(){
   ciz();
   if(hataAcik){bildir(/expired|invalid/i.test(hataAcik)?'Bağlantının süresi dolmuş. Giriş ekranından yeni e-posta iste.':'Bağlantı açılamadı: '+hataAcik);return;}
   if(kurtarma&&kul)return yeniSifreFormu();
-  if(kul){cek();if(eposta)bildir('E-postan onaylandı, hoş geldin!');}
+  if(kul){cek();pushDurum();if(eposta)bildir('E-postan onaylandı, hoş geldin!');}
 }
 function girisFormu(kayit,eposta=''){
   ac(`<h3 style="margin:0;font-size:24px">${kayit?'Hesap oluştur':'Giriş yap'}</h3>
@@ -662,6 +662,7 @@ async function sifreKaydet(){
   kurtarma=false;kul=data.user;kapat();bildir('Şifren değişti, giriş yapıldı.');await cek();ciz();
 }
 async function cikis(){
+  await pushKapat();
   try{await db.auth.signOut()}catch(e){}
   kul=null;K=[];ORNEK=false;['hatirsor-kul','hatirsor-sync','hatirsor-bekleyen'].forEach(k=>ls.set(k,''));
   yerelKaydet();kapat();syncYaz('');ciz();bildir('Çıkış yapıldı. Kişilerin hesabında duruyor.');
@@ -809,6 +810,38 @@ async function bildirimKur(){
   const r=await navigator.serviceWorker.ready;
   if('periodicSync' in r){try{const s=await navigator.permissions.query({name:'periodic-background-sync'});if(s.state=='granted')await r.periodicSync.register('hatirsor-gunluk',{minInterval:12*3600e3})}catch(e){}}
 }
+/* Sabah 09:00 bildirimi: Supabase'deki hatirsor-hatirlat fonksiyonu her sabah Web Push gönderir */
+const FN_URL=SB_URL+'/functions/v1/hatirsor-hatirlat';
+const u8=b=>{const r=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+let PUSH=null;
+async function pushDurum(){
+  try{if(!('serviceWorker' in navigator)||!('PushManager' in window))return PUSH=null;const r=await navigator.serviceWorker.ready;const sb=await r.pushManager.getSubscription();PUSH=sb?sb.endpoint:null}catch(e){PUSH=null}
+  if(PUSH&&kul&&db)db.from('hatirsor_push').upsert({endpoint:PUSH,user_id:kul.id}).then(()=>{});
+  return PUSH;
+}
+async function pushAc(){
+  if(!kul)return bildir('Sabah bildirimi için önce giriş yap');
+  if(!('PushManager' in window)||!('serviceWorker' in navigator))return bildir(cihaz=='ios'?'Önce Safari\'de Paylaş › Ana Ekrana Ekle ile kur, oradan aç':'Bu tarayıcı sabah bildirimini desteklemiyor');
+  try{
+    if(Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){ayarlar();return bildir('Bildirim izni verilmedi');}}
+    await bildirimKur();
+    const r=await navigator.serviceWorker.ready;let sb=await r.pushManager.getSubscription();
+    if(!sb){const j=await (await fetch(FN_URL,{headers:{apikey:SB_KEY}})).json();if(!j.publicKey)throw new Error(j.hata||'sunucu yanıt vermedi');
+      sb=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(j.publicKey)});}
+    const {error}=await db.from('hatirsor_push').upsert({endpoint:sb.endpoint,user_id:kul.id});if(error)throw error;
+    PUSH=sb.endpoint;bildir('Sabah bildirimi açık: her gün 09:00');
+  }catch(e){bildir('Sabah bildirimi açılamadı: '+(e.message||e))}
+  ayarlar();
+}
+async function pushKapat(){
+  try{const r=await navigator.serviceWorker.ready;const sb=await r.pushManager.getSubscription();if(sb){if(db&&kul)await db.from('hatirsor_push').delete().eq('endpoint',sb.endpoint);await sb.unsubscribe();}}catch(e){}
+  PUSH=null;
+}
+async function pushDeneme(){
+  if(!PUSH)return;bildir('Gönderiliyor…');
+  try{const r=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({deneme:true,endpoint:PUSH})});const j=await r.json().catch(()=>({}));
+    bildir(r.ok&&j.durum>=200&&j.durum<300?'Deneme bildirimi gönderildi, birkaç saniyede gelir':'Gönderilemedi: '+(j.hata||j.durum||r.status));}catch(e){bildir('Sunucuya ulaşılamadı')}
+}
 async function bildirimAc(){
   try{const p=await Notification.requestPermission();if(p=='granted'){await bildirimKur();swMesaj('deneme');}}catch(e){}
   ayarlar();
@@ -839,7 +872,7 @@ function yedekYukle(f){
   const r=new FileReader();
   r.onload=()=>{try{const v=JSON.parse(r.result),l=Array.isArray(v)?v:v.kisiler;
     if(!Array.isArray(l)||l.some(k=>!k||typeof k.name!='string'))throw 0;
-    const eski=JSON.stringify(K),eo=ORNEK;K=l.map((k,i)=>({...k,id:k.id||i+1,every:+k.every||30,hist:Array.isArray(k.hist)?k.hist:[]}));ORNEK=false;
+    const eski=JSON.stringify(K),eo=ORNEK;K=l.map((k,i)=>({...k,id:k.id||i+1,every:k.every==null?30:+k.every||0,hist:Array.isArray(k.hist)?k.hist:[]}));ORNEK=false;
     kaydet();kapat();ciz();bildir(K.length+' kişi geri yüklendi',()=>{K=JSON.parse(eski);ORNEK=eo;kaydet();ciz()});
   }catch(e){bildir('Bu dosya bir Hatır Sor yedeği değil')}};
   r.readAsText(f);
@@ -851,7 +884,9 @@ function ayarlar(){
    :iz=='yok'?'<p>Bu tarayıcıda bildirim yok. iPhone\'da önce Safari\'de Paylaş › Ana Ekrana Ekle ile kur, uygulamayı oradan açıp tekrar dene.</p>'
    :'<button class="btn or" data-bizin>Bildirimleri aç</button>';
   ac(`<h3 style="margin:0;font-size:24px">Ayarlar</h3><div class="set">
-   <p style="margin-top:10px">Bildirimler: uygulama her gün kimi araman ve kimin özel günü olduğunu söyler.</p>${bil}
+   <p style="margin-top:10px">Sabah bildirimi: uygulama kapalıyken de her gün <b>09:00</b>'da o günün aramalarını ve özel günlerini telefonuna gönderir.</p>
+   ${!kul?'<p>Bunun için önce aşağıdan giriş yap.</p>':PUSH?'<button class="btn ghost" data-pdeneme>Açık · deneme bildirimi gönder</button><button class="btn line" data-pkapat>Sabah bildirimini kapat</button>':!('PushManager' in window)?'<p>'+(cihaz=='ios'?'iPhone\'da önce Safari\'de Paylaş › <b>Ana Ekrana Ekle</b> ile kur, uygulamayı ana ekrandan açıp buraya dön.':'Bu tarayıcı sabah bildirimini desteklemiyor; Chrome ile açmayı dene.')+'</p>':'<button class="btn or" data-pac>Her sabah 09:00 bildirim al</button>'}
+   ${iz=='granted'?'<button class="btn line" data-bdeneme>Şimdiki özeti göster</button>':iz=='denied'?'<p>Bildirim izni kapalı. Telefonun Ayarlar bölümünden Hatır Sor için bildirimlere izin verebilirsin.</p>':''}
    <p style="margin-top:10px">Takvim: doğum günleri ve yıldönümleri telefonunun takvimine her yıl tekrar eden, sabah 09:00 uyarılı etkinlik olarak eklenir.</p>
    <button class="btn" data-ics>Takvime aktar</button>
    <p style="margin-top:10px">${kul?'Hesap: '+esc(kul.email)+'. Kişilerin bulutta saklanır; hangi telefondan girersen gir aynı listeyi görürsün.':db?'Giriş yaparsan kişilerin bulutta saklanır ve telefon değişse de kaybolmaz.':'Bulut bağlantısı kurulamadı; kişilerin şimdilik bu telefonda.'}</p>
@@ -862,7 +897,7 @@ function ayarlar(){
    ${ORNEK?'<button class="btn line" data-temizle>Örnek kişileri sil</button>':K.length?'<button class="btn line" data-hepsil>Tüm kişileri sil</button>':''}
    <button class="btn line" data-close>Kapat</button></div>`);
 }
-$('ayar').addEventListener('click',ayarlar);
+$('ayar').addEventListener('click',()=>{ayarlar();pushDurum().then(()=>{if($('shade').classList.contains('on')&&document.querySelector('[data-pac],[data-pdeneme]'))ayarlar()})});
 const yf=Object.assign(document.createElement('input'),{type:'file',accept:'application/json,.json',hidden:true});
 document.body.appendChild(yf);yf.addEventListener('change',()=>{if(yf.files[0])yedekYukle(yf.files[0]);yf.value='';});
 
@@ -897,6 +932,9 @@ document.addEventListener('click',e=>{
   if('ornek' in d){K=ornek();ORNEK=true;kaydet();return ciz();}
   if('bizin' in d)return bildirimAc();
   if('bdeneme' in d){swMesaj('deneme');return bildir('Özet bildirimi gönderildi');}
+  if('pac' in d)return pushAc();
+  if('pdeneme' in d)return pushDeneme();
+  if('pkapat' in d){return pushKapat().then(()=>{bildir('Sabah bildirimi kapatıldı');ayarlar()});}
   if('ics' in d)return takvim();
   if('yedek' in d)return yedekAl();
   if('yukle' in d)return yf.click();
