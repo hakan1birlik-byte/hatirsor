@@ -202,6 +202,11 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
 .queue{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--sun);color:#2a1a00;margin-bottom:6px}
 .queue .mid{font-size:14px}.queue .btn{background:#2a1a00;color:#fff;min-height:40px}
 .ai{display:flex;gap:8px;margin-top:8px}.ai .btn{flex:1}
+.ai .btn[aria-pressed=true]{background:var(--teal);color:#fff}
+.yzk{margin-top:10px;padding:14px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.yzk p{margin:0 0 4px;font-size:16px;line-height:1.5}.yzk .acts{margin-top:10px}
+.yzk.yuk i{display:block;height:12px;border-radius:6px;margin:8px 0;background:linear-gradient(90deg,var(--line),var(--tealbg),var(--line));background-size:200% 100%;animation:yzP 1.2s linear infinite}
+@keyframes yzP{to{background-position:-200% 0}}
 .chk{display:flex;align-items:center;gap:10px;margin:10px 2px 0;font-size:15px;color:var(--ink)}
 .chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--teal)}
 select:disabled{opacity:.55}
@@ -276,8 +281,9 @@ select:disabled{opacity:.55}
     <p class="hint" id="mhint">Metni dilediğin gibi düzenleyebilirsin; şablon yalnızca başlangıç.</p>
     <div id="maibox">
     <h2>Yapay zekâya yazdır</h2>
-    <p class="hint" style="margin-top:0">Kişinin bilgileriyle hazır bir istek oluşturur; Claude ya da ChatGPT sana 3 farklı mesaj yazar. Beğendiğini kopyalayıp buraya yapıştırabilirsin. Telefon numarası gönderilmez.</p>
-    <div class="ai"><a class="btn ghost" id="maiC" href="#" target="_blank" rel="noopener">Claude ile yaz</a><a class="btn ghost" id="maiG" href="#" target="_blank" rel="noopener">ChatGPT ile yaz</a></div>
+    <p class="hint" style="margin-top:0">Seçtiğin kişinin bilgilerine göre yapay zekâ sana 3 farklı mesaj yazar. Beğendiğini kopyala ya da kullan; beğenmezsen yenilerini iste. Telefon numarası gönderilmez.</p>
+    <div class="ai"><button class="btn ghost" data-yz="claude">Claude ile yaz</button><button class="btn ghost" data-yz="chatgpt">ChatGPT ile yaz</button></div>
+    <div id="yzsonuc" aria-live="polite"></div>
     </div>
   </section>
 </main>
@@ -852,7 +858,7 @@ function wa(){
   $('msms').href='sms:'+(k&&k.phone?k.phone.replace(/[^\d+]/g,''):'')+'?&body='+encodeURIComponent($('mtext').value);
 }
 // Claude / ChatGPT için hazır istek
-function ai(){
+function yzIstek(){
   const k=byId(M.cid),kat=(KAT.find(x=>x[0]==M.cat)||[0,''])[1],ton=(TON.find(x=>x[0]==M.tone)||[0,''])[1];
   const p=[`WhatsApp'tan göndereceğim Türkçe bir "${kat}" mesajı yazar mısın?`];
   if(k){p.push(`Kime: ${k.hitap||k.name}${k.rel?' ('+k.rel.toLocaleLowerCase('tr')+')':''}.`);
@@ -861,10 +867,45 @@ function ai(){
     if(M.cat=='yildonum'&&a&&a.yil>0)p.push(`${a.yil}. evlilik yıldönümleri.`);
     if(s.son)p.push(`En son ${s.gecen} gün önce konuştuk.`);
     if(k.konu)p.push(`Mesajda şuna değin: ${k.konu}.`);
-    if(k.notlar)p.push(`Onun hakkında bildiklerim: ${k.notlar}.`);}
+    if(k.not||k.notlar)p.push(`Onun hakkında bildiklerim: ${k.not||k.notlar}.`);}
+  if(M.gunAd&&!k)p.push(`Gün: ${M.gunAd}.`);else if(M.gunAd)p.push(`Vesile: ${M.gunAd}.`);
+  const imza=ls0('hatirsor-imza');if(imza)p.push(`Mesajın sonuna "${imza}" diye imza ekle.`);
   p.push(`Ton: ${ton.toLocaleLowerCase('tr')}. 3 farklı seçenek ver; her biri en fazla 3 cümle olsun, doğal ve içten olsun, klişelerden kaçın.`);
-  const q=encodeURIComponent(p.join(' '));
-  $('maiC').href='https://claude.ai/new?q='+q;$('maiG').href='https://chatgpt.com/?q='+q;
+  return p.join(' ');
+}
+/* ---------- Yapay zekâ ile yaz: Supabase'deki hatirsor-yz fonksiyonu Claude / ChatGPT'ye sorar ---------- */
+const YZ={sag:'',mesajlar:[],onceki:[],yuk:false,hata:null,anahtar:'',kalan:null};
+const YZAD={claude:'Claude',chatgpt:'ChatGPT'};
+const yzAnahtar=()=>[M.cid,M.cat,M.tone].join('|');
+function ai(){if(YZ.anahtar&&YZ.anahtar!=yzAnahtar()){YZ.mesajlar=[];YZ.onceki=[];YZ.hata=null;YZ.anahtar='';}yzCiz();}
+async function yzIste(sag,yeni){
+  if(YZ.yuk)return;
+  if(!yeni||sag!=YZ.sag){YZ.onceki=[];}else YZ.onceki=[...YZ.onceki,...YZ.mesajlar].slice(-6);
+  YZ.sag=sag;YZ.yuk=true;YZ.hata=null;YZ.anahtar=yzAnahtar();yzCiz();
+  try{
+    if(!db||!kul)throw{kod:'giris',mesaj:'Yapay zekâ ile yazmak için hesabınla giriş yapmalısın.'};
+    const {data:ses}=await db.auth.getSession(),tok=ses&&ses.session&&ses.session.access_token;
+    if(!tok)throw{kod:'giris',mesaj:'Oturumun sona ermiş, yeniden giriş yap.'};
+    const r=await fetch(SB_URL+'/functions/v1/hatirsor-yz',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:SB_KEY},body:JSON.stringify({saglayici:sag,istek:yzIstek(),onceki:YZ.onceki})});
+    let j={};try{j=await r.json()}catch(e){}
+    if(!r.ok)throw{kod:j.kod||(r.status==404?'kurulum':'hata'),mesaj:j.mesaj||(r.status==404?'Yapay zekâ servisi henüz kurulmamış.':'Şu an yanıt alınamadı, birazdan tekrar dene.')};
+    if(YZ.anahtar!=yzAnahtar())return;
+    YZ.mesajlar=j.mesajlar||[];YZ.kalan=j.kalan;
+  }catch(e){YZ.hata=e&&e.kod?e:{kod:'ag',mesaj:'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'};YZ.mesajlar=[];}
+  finally{YZ.yuk=false;yzCiz();}
+}
+function yzCiz(){
+  const el=$('yzsonuc');if(!el)return;
+  document.querySelectorAll('[data-yz]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.yz==YZ.sag&&(YZ.yuk||YZ.mesajlar.length)?'true':'false'));
+  const ad=YZAD[YZ.sag]||'';
+  if(YZ.yuk){el.innerHTML=`<p class="hint">${ad} ${YZ.onceki.length?'yeni ':''}mesajlarını yazıyor…</p>${[1,2,3].map(()=>'<div class="yzk yuk"><i></i><i></i><i style="width:60%"></i></div>').join('')}`;return;}
+  if(YZ.hata){const q=encodeURIComponent(yzIstek()),dis=YZ.sag=='chatgpt'?'https://chatgpt.com/?q='+q:'https://claude.ai/new?q='+q;
+    el.innerHTML=`<div class="yzk"><p style="margin:0">${esc(YZ.hata.mesaj)}</p>
+     <div class="acts">${YZ.hata.kod=='giris'?'<button class="btn or" data-giris>Giriş yap</button>':''}${['kurulum','anahtar_yok','ag','hata','saglayici'].includes(YZ.hata.kod)?`<a class="btn line" href="${dis}" target="_blank" rel="noopener">${ad} sitesinde aç</a>`:''}${YZ.hata.kod!='giris'&&YZ.hata.kod!='sinir'?`<button class="btn ghost" data-yz="${YZ.sag}">Tekrar dene</button>`:''}</div></div>`;return;}
+  if(!YZ.mesajlar.length){el.innerHTML='';return;}
+  el.innerHTML=`<h2 style="margin-top:14px">${ad} önerileri <small>${YZ.kalan!=null?'bugün '+YZ.kalan+' hak kaldı':''}</small></h2>
+   ${YZ.mesajlar.map((m,i)=>`<div class="yzk"><p>${esc(m).replace(/\n/g,'<br>')}</p><div class="acts"><button class="btn line" data-yzkop="${i}">Kopyala</button><button class="btn or" data-yzkul="${i}">Bunu kullan</button></div></div>`).join('')}
+   <div class="acts"><button class="btn ghost" data-yz="${YZ.sag}" data-yeni>Beğenmedim, yenilerini yaz</button>${YZ.sag=='claude'?'<button class="btn line" data-yz="chatgpt">ChatGPT\'ye sor</button>':'<button class="btn line" data-yz="claude">Claude\'a sor</button>'}</div>`;
 }
 function mesajaGit(cid,cat,kuyruk,gunAd){
   M.cid=cid||'';M.cat=cat||'halhatir';M.i=0;M.kuyruk=kuyruk||null;M.gunAd=gunAd||'';D.mod='sablon';
@@ -1508,6 +1549,9 @@ document.addEventListener('click',e=>{
   if('hsil' in d){const [kid,i]=d.hsil.split(':').map(Number),k=byId(kid);if(!k)return;const once_=JSON.stringify(K);k.hist.splice(i,1);kaydet();ciz();detay(kid);return bildir('Arama kaydı silindi',()=>{K=JSON.parse(once_);kaydet();ciz();detay(kid)});}
   if('tel' in d){aranan={id:+d.tel,bas:Date.now()};try{sessionStorage.setItem('hatirsor-aranan',JSON.stringify(aranan))}catch(e){}return;}
   if('giris' in d)return girisFormu(false);
+  if(d.yz)return yzIste(d.yz,'yeni' in d);
+  if(d.yzkop!==undefined){const m=YZ.mesajlar[+d.yzkop];if(m)(navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>bildir('Mesaj kopyalandı')).catch(()=>{$('mtext').value=m;wa();$('mtext').select();bildir('Metni seçtim, kopyalayabilirsin')});return;}
+  if(d.yzkul!==undefined){const m=YZ.mesajlar[+d.yzkul];if(m){$('mtext').value=m;wa();$('mtext').scrollIntoView({behavior:'smooth',block:'center'});bildir('Mesaj kutusuna yerleştirildi; WhatsApp ile gönderebilirsin');}return;}
   if('gecis' in d)return girisFormu(!$('gf').dataset.kayit,$('g1').value.trim());
   if('tekrar' in d)return onayTekrar();
   if('unuttum' in d)return sifreUnuttum();
