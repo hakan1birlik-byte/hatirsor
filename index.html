@@ -585,7 +585,7 @@ function bugun(){
    :sonraki_?{cat:sonraki_.cat,id:sonraki_.k?sonraki_.k.id:'',gad:sonraki_.k?'':sonraki_.ad||'',b:(sonraki_.k?sonraki_.tur:(sonraki_.ad||'Yeni yıl'))+' '+sonra(sonraki_.gun).toLocaleLowerCase('tr'),a:'Mesajını şimdiden hazırla.'}
    :{cat:'halhatir',id:'',b:'Uzun zamandır konuşmadığın biri var mı?',a:'Kısa bir "nasılsın" mesajı gönül alır.'};
   h+=`<h2>Bu ay <small>${AY[T.getMonth()]}</small></h2>
-  <div class="kart" style="background:var(--tealbg)"><div class="mid"><div class="nm">${say} görüşme${dk?' · '+sureYaz(dk):''}</div><div class="sub">${say?'Sevdiklerinin hatırını sormaya devam.':'Bu ay henüz görüşme kaydı yok.'}</div></div></div>
+  <button class="kart" style="background:var(--tealbg);width:100%;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer" data-buay aria-label="Bu ayın görüşmelerini göster"><div class="mid"><div class="nm">${say} görüşme${dk?' · '+sureYaz(dk):''}</div><div class="sub">${say?'Kimlerin hatırını sorduğunu görmek için dokun.':'Bu ay henüz görüşme kaydı yok.'}</div></div>${say?'<span style="font-size:26px;color:var(--teal);flex:none" aria-hidden="true">›</span>':''}</button>
   <button class="kart" style="width:100%;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer" data-msg="${oneri.id}" data-cat="${oneri.cat}" data-gad="${esc(oneri.gad||'')}">${ANIM[oneri.cat]}<div class="mid"><div class="nm">${esc(oneri.b)}</div><div class="sub">${oneri.a}</div></div></button>`;
   {const kr=karne(),en=kr.seriler[0],st=istat(),rz=rozetler(),kaz=rz.filter(r=>r.var),fark=st.buH.n-st.gecH.n;
   h+=`<h2>Karnem <small>haftalık</small></h2><div class="karne">
@@ -642,6 +642,24 @@ function tanitim(){
     <div class="gv">${ik('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>')}<span><b>Reklam yok</b>Uygulamada reklam ve reklam amaçlı takip yok.</span></div>
     <div class="gv">${ik('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}<span><b>Kontrol sende</b>Yedek alabilir, kişilerini istediğin an silebilirsin.</span></div>
    </div></div>`;
+}
+// Bu ayın görüşmeleri: kişi kişi, en çok görüşülen üstte; altında gün gün döküm
+function buAyAc(){
+  const ay=iso(T).slice(0,7),kayit=[];
+  for(const k of K)for(const h of k.hist||[])if(hT(h).startsWith(ay))kayit.push({k,h});
+  if(!kayit.length)return ac(`<h3 style="margin:0 0 8px;font-size:24px">Bu ay</h3><div class="empty">${AY[T.getMonth()]} ayında henüz görüşme kaydı yok.</div><div class="acts"><button class="btn line" data-close>Kapat</button></div>`);
+  const kisi=new Map();for(const x of kayit){const o=kisi.get(x.k.id)||{k:x.k,n:0,dk:0,m:0};o.n++;if(x.h.dk)o.dk+=x.h.dk;if(x.h.tur=='mesaj')o.m++;kisi.set(x.k.id,o);}
+  const kl=[...kisi.values()].sort((a,b)=>b.n-a.n||b.dk-a.dk||a.k.name.localeCompare(b.k.name,'tr'));
+  const toplamDk=kl.reduce((a,b)=>a+b.dk,0);
+  kayit.sort((a,b)=>hKey(b.h)<hKey(a.h)?-1:1);
+  const tur=h=>h.tur=='mesaj'?'Mesaj':h.dk===0?'Ulaşılamadı':h.dk!=null?sureYaz(h.dk):'Arama';
+  ac(`<h3 style="margin:0;font-size:24px">${AY[T.getMonth()]} ayında</h3>
+  <p class="sub" style="margin:4px 2px 0">${kayit.length} görüşme · ${kl.length} kişi${toplamDk?' · toplam '+sureYaz(toplamDk):''}</p>
+  <h2>Kimlerin hatırını sordun</h2>
+  <div class="list">${kl.map(o=>`<div class="row" role="button" tabindex="0" data-open="${o.k.id}">${av(o.k)}<div class="mid"><div class="nm">${esc(o.k.name)}</div><div class="sub">${o.n-o.m?(o.n-o.m)+' arama':''}${o.n-o.m&&o.m?' · ':''}${o.m?o.m+' mesaj':''}${o.dk?' · '+sureYaz(o.dk):''}</div></div><b style="font-size:22px;color:var(--teal)">${o.n}</b></div>`).join('')}</div>
+  <h2>Gün gün</h2>
+  <ul class="hist">${kayit.map(({k,h})=>{const d=parse(hT(h));return`<li><span><b style="font-weight:600">${esc(k.name)}</b><br><span class="sub">${gun(d)}, ${GUN[d.getDay()]}${hSaat(h)?' · '+hSaat(h):''}</span></span><span class="dk">${tur(h)}</span></li>`}).join('')}</ul>
+  <div class="acts"><button class="btn line" data-close>Kapat</button></div>`);
 }
 function listeAc(tur){
   const ara=K.map(k=>[k,durum(k)]).sort((a,b)=>a[1].kalan-b[1].kalan);
@@ -1482,6 +1500,7 @@ document.addEventListener('click',e=>{
   if('fsec' in d)return ff.click();
   if('fkal' in d){FOTO='';return fotoGoster();}
   if('liste' in d)return listeAc(d.liste);
+  if('buay' in d)return buAyAc();
   if('gun' in d)return gunAc(+d.gun);
   if('vcf' in d)return vf.click();
   if('vtum' in d||'vdg' in d||'vhic' in d){for(const c of document.querySelectorAll('#vl input:not(:disabled)')){const x=ADAY[+c.value];c.checked='vtum' in d?!c.closest('.vr').hidden:'vdg' in d?!!(x.bday||x.anniv):false}return vSay();}
