@@ -239,7 +239,7 @@ function bugun(){
   const gec=ara.filter(x=>x[1].kalan<=0),hafta=ara.filter(x=>x[1].kalan>0&&x[1].kalan<=7);
   const kim=new Set([...bug.filter(e=>e.k).map(e=>e.k.id),...gec.map(x=>x[0].id)]);
   $('hero').textContent=kim.size?`Bugün ${kim.size} kişinin hatırını sor`:'Bugün herkesin gönlü hoş';
-  let h='';
+  let h=db&&!kul&&!ORNEK?`<div class="ev" style="margin-top:18px"><div class="mid"><div class="nm">Kişilerin sadece bu telefonda</div><div class="sub">Giriş yaparsan buluta kaydedilir, telefon değişse de kaybolmaz.</div></div><button class="btn or" data-giris>Giriş yap</button></div>`:'';
   if(bug.length)h+=`<h2>Bugün kutlanacaklar</h2><div class="list">${bug.map(e=>olaySatiri(e,1)).join('')}</div>`;
   h+=`<h2>Arama sırası gelenler <small>${gec.length} kişi</small></h2><div class="list">${gec.length?gec.map(x=>aramaSatiri(x[0])).join(''):'<div class="empty">Herkesin hatırı sorulmuş. Harika gidiyorsun!</div>'}</div>`;
   if(hafta.length)h+=`<h2>Bu hafta <small>sırada</small></h2><div class="list">${hafta.map(x=>aramaSatiri(x[0])).join('')}</div>`;
@@ -392,36 +392,95 @@ async function cek(elle){
   if(data&&data.updated_at!==ls.get('hatirsor-sync')){K=Array.isArray(data.kisiler)?data.kisiler:[];ORNEK=false;ls.set('hatirsor-sync',data.updated_at);yerelKaydet();ciz();}
   syncYaz('bulutta');if(elle)bildir('Liste güncel');
 }
+const ADRES=location.origin+location.pathname.replace(/index\.html$/,'');
+let kurtarma=false;
 async function oturumBaslat(){
   if(!db)return;
+  // E-postadaki onay / şifre sıfırlama bağlantısıyla dönüldüğünde
+  const hashHata=new URLSearchParams(location.hash.slice(1)),hataAcik=hashHata.get('error_description');
+  if(/type=recovery/.test(location.hash))kurtarma=true;
+  db.auth.onAuthStateChange((ev,s)=>{
+    if(ev=='PASSWORD_RECOVERY'){kurtarma=true;kul=s?s.user:null;setTimeout(yeniSifreFormu,50);return;}
+    if(ev=='SIGNED_IN'&&s&&(!kul||kul.id!==s.user.id)){kul=s.user;setTimeout(()=>{cek();ciz();},0);}
+    if(ev=='SIGNED_OUT')kul=null;
+  });
   try{const {data}=await db.auth.getSession();kul=data.session?data.session.user:null}catch(e){kul=null}
-  ciz();if(kul)cek();
+  const eposta=/type=signup|type=email|type=magiclink/.test(location.hash);
+  if(location.hash.length>1)history.replaceState(null,'',location.pathname+location.search);
+  ciz();
+  if(hataAcik){bildir(/expired|invalid/i.test(hataAcik)?'Bağlantının süresi dolmuş. Giriş ekranından yeni e-posta iste.':'Bağlantı açılamadı: '+hataAcik);return;}
+  if(kurtarma&&kul)return yeniSifreFormu();
+  if(kul){cek();if(eposta)bildir('E-postan onaylandı, hoş geldin!');}
 }
-function girisFormu(kayit){
+function girisFormu(kayit,eposta=''){
   ac(`<h3 style="margin:0;font-size:24px">${kayit?'Hesap oluştur':'Giriş yap'}</h3>
   <p class="sub" style="margin:6px 2px 0">Kişilerin hesabına kaydedilir; hangi telefondan girersen gir aynı listeyi görürsün.</p>
-  <form id="gf" data-kayit="${kayit?1:''}">
-   <label for="g1">E-posta</label><input id="g1" type="email" required autocomplete="email" inputmode="email">
+  <form id="gf" data-kayit="${kayit?1:''}" novalidate>
+   <label for="g1">E-posta</label><input id="g1" type="email" required autocomplete="email" inputmode="email" value="${esc(eposta)}">
    <label for="g2">Şifre${kayit?' (en az 6 karakter)':''}</label><input id="g2" type="password" minlength="6" required autocomplete="${kayit?'new-password':'current-password'}">
    <p class="hint" id="gh" role="alert"></p>
+   <div class="acts" id="gek"></div>
    <div class="acts"><button class="btn or" type="submit">${kayit?'Hesap oluştur':'Giriş yap'}</button></div>
-   <div class="acts"><button class="btn line" type="button" data-gecis>${kayit?'Zaten hesabım var':'Yeni hesap oluştur'}</button><button class="btn line" type="button" data-close>Vazgeç</button></div>
+   <div class="acts">${kayit?'':'<button class="btn line" type="button" data-unuttum>Şifremi unuttum</button>'}<button class="btn line" type="button" data-gecis>${kayit?'Zaten hesabım var':'Yeni hesap oluştur'}</button><button class="btn line" type="button" data-close>Vazgeç</button></div>
   </form>`);
-  setTimeout(()=>$('g1').focus(),50);
+  setTimeout(()=>$(eposta?'g2':'g1').focus(),50);
+}
+const gYaz=(m,ek='')=>{$('gh').textContent=m;$('gek').innerHTML=ek};
+const tekrarBtn='<button class="btn ghost" type="button" data-tekrar>Onay e-postasını tekrar gönder</button>';
+function hataMetni(m){
+  if(/rate limit|too many|security purposes|after \d+ seconds/i.test(m))return 'Kısa sürede çok deneme yapıldı. Birkaç dakika bekleyip tekrar dene.';
+  if(/not authorized|sending|smtp|confirmation email|recovery email/i.test(m))return 'E-posta gönderilemedi. Sorun Supabase\'in e-posta ayarında; hesabın yine de oluşmuş olabilir, birazdan giriş yapmayı dene.';
+  if(/invalid login|invalid credentials/i.test(m))return 'E-posta ya da şifre hatalı.';
+  if(/not confirmed/i.test(m))return 'E-postan henüz onaylanmamış. Gelen kutunu (ve Spam/Gereksiz klasörünü) kontrol et.';
+  if(/registered|already exists/i.test(m))return 'Bu e-postayla zaten hesap var, giriş yap.';
+  if(/password.*(6|short|weak)/i.test(m))return 'Şifre en az 6 karakter olmalı.';
+  if(/invalid.*email|email.*invalid|valid email/i.test(m))return 'E-posta adresi geçersiz görünüyor.';
+  if(/fetch|network/i.test(m))return 'İnternet bağlantısı yok gibi görünüyor.';
+  return 'Olmadı: '+m;
 }
 async function girisYap(f){
   const email=$('g1').value.trim(),password=$('g2').value,kayit=!!f.dataset.kayit,b=f.querySelector('[type=submit]');
-  b.disabled=true;$('gh').textContent='Bekle…';
+  if(!/^\S+@\S+\.\S+$/.test(email))return gYaz('Geçerli bir e-posta adresi yaz.');
+  if(password.length<6)return gYaz('Şifre en az 6 karakter olmalı.');
+  b.disabled=true;gYaz('Bekle…');
   try{
-    const r=kayit?await db.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0],data:{app:'hatirsor'}}}):await db.auth.signInWithPassword({email,password});
+    const r=kayit?await db.auth.signUp({email,password,options:{emailRedirectTo:ADRES,data:{app:'hatirsor'}}}):await db.auth.signInWithPassword({email,password});
     if(r.error)throw r.error;
-    if(!r.data.session){$('gh').textContent='Hesabın oluştu. E-postana gelen bağlantıya tıklayıp onayladıktan sonra giriş yap.';b.disabled=false;return;}
-    kul=r.data.session.user;kapat();bildir('Hoş geldin! Kişilerin artık bulutta.');await cek();ciz();
+    // Supabase, kayıtlı bir e-postayla tekrar kayıt olununca hata vermez, e-posta da göndermez: kimliği boş döner
+    if(kayit&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length){
+      girisFormu(false,email);gYaz('Bu e-postayla zaten bir hesabın var (Film Arşivi\'nde açtığın hesap da olabilir). Şifrenle giriş yap; hatırlamıyorsan "Şifremi unuttum"a bas.');return;
+    }
+    if(!r.data.session){b.disabled=false;gYaz(email+' adresine onay e-postası gönderildi. Bağlantıya tıkla, uygulama açılınca otomatik giriş yapılır. E-posta birkaç dakikada gelmezse Spam klasörüne bak.',tekrarBtn);return;}
+    kul=r.data.session.user;kapat();bildir(kayit?'Hesabın açıldı, hoş geldin!':'Hoş geldin!');await cek();ciz();
   }catch(er){
-    const m=er.message||'';
-    $('gh').textContent=/Invalid login/i.test(m)?'E-posta ya da şifre hatalı.':/registered|exists/i.test(m)?'Bu e-postayla zaten hesap var, giriş yap.':/confirm/i.test(m)?'Önce e-postandaki onay bağlantısına tıkla.':'Olmadı: '+m;
-    b.disabled=false;
+    const m=er.message||String(er);b.disabled=false;
+    gYaz(hataMetni(m),/not confirmed/i.test(m)?tekrarBtn:'');
   }
+}
+async function onayTekrar(){
+  const email=$('g1').value.trim();if(!email)return gYaz('Önce e-posta adresini yaz.');
+  gYaz('Gönderiliyor…');
+  const {error}=await db.auth.resend({type:'signup',email,options:{emailRedirectTo:ADRES}});
+  gYaz(error?hataMetni(error.message):'Onay e-postası tekrar gönderildi. Spam klasörünü de kontrol et.',error?tekrarBtn:'');
+}
+async function sifreUnuttum(){
+  const email=$('g1').value.trim();if(!/^\S+@\S+\.\S+$/.test(email))return gYaz('Önce e-posta adresini yaz, sonra "Şifremi unuttum"a bas.');
+  gYaz('Gönderiliyor…');
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:ADRES});
+  gYaz(error?hataMetni(error.message):email+' adresine şifre yenileme bağlantısı gönderildi. Bağlantıya tıklayınca yeni şifreni belirleyeceksin.');
+}
+function yeniSifreFormu(){
+  ac(`<h3 style="margin:0;font-size:24px">Yeni şifre belirle</h3>
+  <form id="sf" novalidate><label for="s1">Yeni şifre (en az 6 karakter)</label><input id="s1" type="password" minlength="6" autocomplete="new-password" required>
+  <p class="hint" id="sh" role="alert"></p><div class="acts"><button class="btn or" type="submit">Şifreyi kaydet</button></div></form>`);
+  setTimeout(()=>$('s1').focus(),50);
+}
+async function sifreKaydet(){
+  const p=$('s1').value;if(p.length<6){$('sh').textContent='Şifre en az 6 karakter olmalı.';return;}
+  $('sh').textContent='Kaydediliyor…';
+  const {data,error}=await db.auth.updateUser({password:p});
+  if(error){$('sh').textContent=hataMetni(error.message);return;}
+  kurtarma=false;kul=data.user;kapat();bildir('Şifren değişti, giriş yapıldı.');await cek();ciz();
 }
 async function cikis(){
   try{await db.auth.signOut()}catch(e){}
@@ -522,7 +581,9 @@ document.addEventListener('click',e=>{
   const d=t.dataset;
   if('rehber' in d)return rehberdenEkle();
   if('giris' in d)return girisFormu(false);
-  if('gecis' in d)return girisFormu(!$('gf').dataset.kayit);
+  if('gecis' in d)return girisFormu(!$('gf').dataset.kayit,$('g1').value.trim());
+  if('tekrar' in d)return onayTekrar();
+  if('unuttum' in d)return sifreUnuttum();
   if('esitle' in d){kapat();return cek(true);}
   if('cikis' in d)return cikis();
   if('doldur' in d)return rehberdenDoldur();
@@ -558,7 +619,7 @@ document.addEventListener('keydown',e=>{
 $('shade').addEventListener('click',e=>{if(e.target.id=='shade')kapat()});
 $('sheet').addEventListener('change',e=>{if(e.target.id=='dsik'){const k=byId(+e.target.dataset.id);k.every=+e.target.value;kaydet();ciz();detay(k.id);}});
 $('sheet').addEventListener('submit',e=>{
-  e.preventDefault();if(e.target.id=='gf')return girisYap(e.target);const f=new FormData(e.target),id=+e.target.dataset.id;
+  e.preventDefault();if(e.target.id=='gf')return girisYap(e.target);if(e.target.id=='sf')return sifreKaydet();const f=new FormData(e.target),id=+e.target.dataset.id;
   let temiz=false;if(!id&&ORNEK){K=[];ORNEK=false;temiz=true;}
   const k=byId(id)||{id:Math.max(0,...K.map(x=>x.id))+1,hist:[],start:iso(T)};
   k.name=f.get('name').trim();k.hitap=f.get('hitap').trim();k.rel=f.get('rel');k.phone=f.get('phone').trim();
