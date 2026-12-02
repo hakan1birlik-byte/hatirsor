@@ -33,12 +33,40 @@ body{margin:0;color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflo
 .app{max-width:480px;margin:0 auto;background:var(--bg);min-height:100vh;padding-bottom:calc(150px + env(safe-area-inset-bottom));box-shadow:0 0 60px #0000001a}
 header{background:var(--head);color:#fff;padding:calc(22px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 26px max(20px,env(safe-area-inset-left));border-radius:0 0 28px 28px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
-.gear{margin-left:auto;width:44px;height:44px;border-radius:14px;border:0;background:#ffffff26;color:#fff;display:grid;place-items:center;cursor:pointer}
-.gear svg{width:24px;height:24px}
+.gear{margin-left:auto;height:44px;padding:0 14px 0 11px;border-radius:999px;border:1.5px solid #ffffff55;background:#ffffff1f;color:#fff;display:flex;align-items:center;gap:7px;cursor:pointer;font:600 15px Outfit,system-ui;transition:background .15s}
+.gear:hover{background:#ffffff33}.gear svg{width:22px;height:22px;flex:none;transition:transform .5s}.gear:hover svg{transform:rotate(60deg)}
+@media(max-width:360px){.gear span{display:none}.gear{padding:0 11px}}
 .set{display:grid;gap:8px;margin-top:12px}
 .set .btn{justify-content:flex-start;width:100%;text-align:left}
 .set p{margin:0 4px 6px;font-size:14px;color:var(--mute)}
 .welcome{padding:20px;border-radius:22px;background:var(--orbg);margin-top:18px}
+.tanit{margin-top:18px}
+.tray{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px}
+.tray::-webkit-scrollbar{display:none}
+.tk{flex:0 0 86%;scroll-snap-align:start;border-radius:24px;padding:18px 18px 20px;background:var(--tb);min-height:300px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tk .no{font-size:13px;font-weight:600;color:var(--mute)}
+.tk h3{margin:0;font-size:22px;line-height:1.15;text-wrap:balance}
+.tk p{margin:0;font-size:15px;color:var(--mute);line-height:1.45}
+.sahne{height:150px;border-radius:18px;background:var(--bg);margin-bottom:8px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.sahne svg{width:100%;height:100%}
+.sahne svg *{transform-box:fill-box}
+.tnav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px}
+.tnav button.ok{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.nokta{display:flex;gap:6px}.nokta i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:width .2s,background .2s}.nokta i.on{width:22px;border-radius:5px;background:var(--or)}
+.guven{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.gv{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.35}
+.gv svg{width:22px;height:22px;flex:none;color:var(--teal);margin-top:1px}
+.gv b{display:block;font-size:14.5px;margin-bottom:1px}
+@media(max-width:380px){.guven{grid-template-columns:minmax(0,1fr)}}
+.a-pop{transform-origin:50% 50%;animation:pop 3.6s ease-in-out infinite}
+@keyframes pop{0%,8%{transform:scale(0);opacity:0}16%,84%{transform:scale(1);opacity:1}92%,100%{transform:scale(0);opacity:0}}
+.a-yz{animation:yz 3s ease-in-out infinite}
+@keyframes yz{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+.a-ck{stroke-dasharray:30;stroke-dashoffset:30;animation:ck 3s ease-out infinite}
+@keyframes ck{0%,20%{stroke-dashoffset:30}45%,100%{stroke-dashoffset:0}}
+.a-bar{transform-origin:50% 100%;animation:bar 3s ease-out infinite}
+@keyframes bar{0%,15%{transform:scaleY(.1)}50%,100%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.sahne svg *{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}}
 .welcome h3{margin:0 0 6px;font-size:22px}
 .welcome .acts{flex-direction:column}
 .brand svg{width:34px;height:34px}
@@ -157,7 +185,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
 <div class="app">
 <header>
   <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 8h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H17l-8 7v-7H6a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="#fff"/><path d="M20 26s-7-4.3-7-8.6A3.6 3.6 0 0 1 20 15a3.6 3.6 0 0 1 7 2.4C27 21.7 20 26 20 26z" fill="#e8471f"/></svg><div class="btxt"><span>Hatır Sor</span><span class="bdate"><span id="today"></span><span id="sync"></span></span></div>
-  <button class="gear" id="ayar" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
+  <button class="gear" id="ayar" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M10.3 2.6h3.4l.6 2.7c.6.2 1.2.5 1.7.9l2.6-.9 1.7 2.9-2 1.9c.1.6.1 1.2 0 1.8l2 1.9-1.7 2.9-2.6-.9c-.5.4-1.1.7-1.7.9l-.6 2.7h-3.4l-.6-2.7c-.6-.2-1.2-.5-1.7-.9l-2.6.9-1.7-2.9 2-1.9a5.6 5.6 0 0 1 0-1.8l-2-1.9 1.7-2.9 2.6.9c.5-.4 1.1-.7 1.7-.9z"/><circle cx="12" cy="12" r="3"/></svg><span>Ayarlar</span></button></div>
   <h1 id="hero">Bugün kimin hatırını soracaksın?</h1>
   <div class="note" id="note" hidden>Şu an örnek kişileri görüyorsun. Ayarlar'dan silip kendi kişilerini ekleyebilirsin.</div>
 </header>
@@ -290,7 +318,7 @@ function bugun(){
   $('note').hidden=!ORNEK;
   if(!K.length){
     $('hero').textContent='Hoş geldin! Sevdiklerini ekleyerek başla';
-    $('t-bugun').innerHTML=`<div class="welcome"><h3>İlk kişini ekle</h3><div class="sub">Kimi ne sıklıkla aramak istediğini, doğum günlerini ve yıldönümlerini gir; sıra gelince sana hatırlatayım.</div>
+    $('t-bugun').innerHTML=tanitim()+`<div class="welcome"><h3>İlk kişini ekle</h3><div class="sub">Kimi ne sıklıkla aramak istediğini, doğum günlerini ve yıldönümlerini gir; sıra gelince sana hatırlatayım.</div>
      <div class="acts">${db&&!kul?'<button class="btn or" data-giris>Hesabınla giriş yap</button>':''}<button class="btn or" data-ice>Rehberden içe aktar</button><button class="btn" data-yeni>Elle kişi ekle</button><button class="btn line" data-ornek>Önce örnek kişilerle göz at</button></div></div>`;
     return;
   }
@@ -322,6 +350,29 @@ function bugun(){
   if(!tamEkran&&(cihaz=='ios'||cihaz=='android')&&ls.get('hatirsor-kur')!='gizle')
     h=`<div class="ev" style="margin-top:18px"><div class="mid"><div class="nm">Telefonuna uygulama gibi ekle</div><div class="sub">${KURMA?'Tek dokunuşla ana ekranına eklenir.':cihaz=='ios'?'Safari\'de alttaki <b>Paylaş</b> › <b>Ana Ekrana Ekle</b>. Bildirimler de ancak böyle çalışır.':'Chrome\'da sağ üstteki <b>⋮</b> › <b>Ana ekrana ekle</b>.'}</div></div>${KURMA?'<button class="btn or" data-kur>Ekle</button>':''}<button class="x" data-kurgizle aria-label="Kapat">×</button></div>`+h;
   $('t-bugun').innerHTML=h;
+}
+function tanitim(){
+  const av_=(x,y,c,t,d)=>`<g class="a-pop" style="animation-delay:${d}s"><circle cx="${x}" cy="${y}" r="17" fill="${c}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Outfit,sans-serif">${t}</text></g>`;
+  const S=[
+   {tb:TINT.halhatir,b:'Sevdiklerini ekle',p:'Rehberinden seç ya da elle ekle. Kimi ne sıklıkla aramak istediğine sen karar verirsin; geri kalanlar için sadece doğum günü ve yıldönümü hatırlatılır.',
+    svg:`<svg viewBox="0 0 300 150">${av_(70,60,'#e8471f','AN',0)}${av_(120,48,'#0f4c5c','BA',.25)}${av_(170,60,'#2f7d6d','ZE',.5)}${av_(220,48,'#c98a00','MU',.75)}<rect x="60" y="96" width="180" height="30" rx="15" fill="#e8471f"/><text x="150" y="116" text-anchor="middle" font-size="14" font-weight="600" fill="#fff" font-family="Outfit,sans-serif">Rehberden içe aktar</text></svg>`},
+   {tb:TINT.yildonum,b:'Zamanı gelince sana hatırlatır',p:'Her sabah 09:00\'da o gün kimi araman, kimin doğum günü ya da yıldönümü olduğu telefonuna bildirim olarak gelir. Bildirimi bir kez açman yeter; uygulama kapalıyken de çalışır.',
+    svg:`<svg viewBox="0 0 300 150"><g class="a-wg" style="transform-origin:150px 40px"><path d="M150 24c-17 0-28 13-28 30v20l-8 12h72l-8-12V54c0-17-11-30-28-30z" fill="#ffc21a"/><circle cx="150" cy="94" r="8" fill="#e0a800"/></g><g class="a-yz"><rect x="40" y="108" width="220" height="34" rx="12" fill="#fff" stroke="#f0e2da"/><circle cx="60" cy="125" r="8" fill="#e8471f"/><text x="76" y="122" font-size="11" font-weight="700" fill="#1b2226" font-family="Outfit,sans-serif">Hatır Sor · 09:00</text><text x="76" y="136" font-size="10.5" fill="#5d676d" font-family="Outfit,sans-serif">Bugün: annenin doğum günü, 2 arama</text></g></svg>`},
+   {tb:TINT.dogum,b:'Ne yazacağını bilemezsen',p:'Doğum günü, bayram, geçmiş olsun, başsağlığı… Konuya ve tona göre hazır mesajlar; beğendiğini düzenleyip WhatsApp ya da SMS ile gönderirsin.',
+    svg:`<svg viewBox="0 0 300 150"><g class="a-yz"><rect x="30" y="22" width="170" height="54" rx="16" fill="#fff" stroke="#f0e2da"/><text x="46" y="45" font-size="12" fill="#1b2226" font-family="Outfit,sans-serif">Canım, doğum günün</text><text x="46" y="62" font-size="12" fill="#1b2226" font-family="Outfit,sans-serif">kutlu olsun! İyi ki varsın</text></g><rect x="150" y="90" width="120" height="42" rx="16" fill="#25d366"/><circle class="a-tw" cx="186" cy="111" r="5" fill="#fff"/><circle class="a-tw" style="animation-delay:.3s" cx="210" cy="111" r="5" fill="#fff"/><circle class="a-tw" style="animation-delay:.6s" cx="234" cy="111" r="5" fill="#fff"/><g transform="translate(40 86) scale(.75)">${ANIM.dogum.replace(/<\/?svg[^>]*>/g,'')}</g></svg>`},
+   {tb:TINT.bayram,b:'Hatır sorduğunu kaydet',p:'Aradığında saatini ve kaç dakika konuştuğunu, mesaj attığında bunu not eder. Ay sonunda kaç kez hatır sorduğunu görürsün.',
+    svg:`<svg viewBox="0 0 300 150"><rect x="36" y="20" width="132" height="110" rx="16" fill="#fff" stroke="#f0e2da"/>${[0,1,2].map(i=>`<path class="a-ck" style="animation-delay:${i*.35}s" d="M52 ${48+i*30}l7 7 13-14" fill="none" stroke="#2f7d6d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="84" y="${44+i*30}" width="${[60,44,52][i]}" height="10" rx="5" fill="#e6ece9"/>`).join('')}${[46,70,58,88].map((h,i)=>`<rect class="a-bar" style="animation-delay:${i*.15}s" x="${190+i*22}" y="${126-h}" width="14" height="${h}" rx="5" fill="${i==3?'#e8471f':'#7c9cff'}"/>`).join('')}</svg>`}
+  ];
+  const ik=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  return `<div class="tanit"><h2 style="margin-top:6px">Nasıl çalışır?</h2>
+   <div class="tray" id="tray">${S.map((x,i)=>`<section class="tk" style="--tb:${x.tb}" aria-label="${i+1}. adım"><div class="sahne">${x.svg}</div><span class="no">${i+1} / ${S.length}</span><h3>${x.b}</h3><p>${x.p}</p></section>`).join('')}</div>
+   <div class="tnav"><button class="ok" data-tk="-1" aria-label="Önceki">‹</button><span class="nokta" id="nokta">${S.map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</span><button class="ok" data-tk="1" aria-label="Sonraki">›</button></div>
+   <div class="guven">
+    <div class="gv">${ik('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')}<span><b>Yalnızca sen görürsün</b>Kişilerin hesabına bağlı; başka kullanıcılar göremez.</span></div>
+    <div class="gv">${ik('<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16c.7-1.6 2-2.4 3.5-2.4s2.8.8 3.5 2.4M3 7h2M3 12h2M3 17h2"/>')}<span><b>Rehberin izinsiz okunmaz</b>Hangi kişilerin ekleneceğini her zaman sen seçersin.</span></div>
+    <div class="gv">${ik('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>')}<span><b>Reklam yok</b>Uygulamada reklam ve reklam amaçlı takip yok.</span></div>
+    <div class="gv">${ik('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}<span><b>Kontrol sende</b>Yedek alabilir, kişilerini istediğin an silebilirsin.</span></div>
+   </div></div>`;
 }
 function listeAc(tur){
   const ara=K.map(k=>[k,durum(k)]).sort((a,b)=>a[1].kalan-b[1].kalan);
@@ -906,6 +957,7 @@ document.addEventListener('click',e=>{
   const d=t.dataset;
   if('rehber' in d)return rehberdenEkle();
   if('ice' in d)return iceAktar();
+  if('tk' in d)return trayGit(+d.tk);
   if('kf' in d){KF=d.kf;KSAY=60;return kisiler();}
   if('toplu' in d)return topluSecim();
   if('thic' in d){for(const c of document.querySelectorAll('#tf #vl input'))c.checked=false;return tSay();}
@@ -972,6 +1024,13 @@ $('sheet').addEventListener('submit',e=>{
   if(!id)K.push(k);kaydet();ciz();detay(k.id);bildir(id?'Değişiklikler kaydedildi':k.name+' eklendi'+(temiz?' · örnek kişiler kaldırıldı':''));
 });
 $('fab').addEventListener('click',()=>form());
+const trayNo=t_=>{const k=[...t_.children],max=t_.scrollWidth-t_.clientWidth;if(t_.scrollLeft>=max-4)return k.length-1;let b=0;k.forEach((x,i)=>{if(Math.abs(x.offsetLeft-t_.offsetLeft-t_.scrollLeft)<Math.abs(k[b].offsetLeft-t_.offsetLeft-t_.scrollLeft))b=i});return b};
+let trayHedef=null;
+function trayGit(yon){const t_=$('tray');if(!t_)return;const k=[...t_.children],i=Math.max(0,Math.min(k.length-1,(trayHedef??trayNo(t_))+yon));trayHedef=i;
+  t_.scrollTo({left:k[i].offsetLeft-t_.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});noktaYaz(i);}
+const noktaYaz=i=>{const n=$('nokta');if(n)[...n.children].forEach((x,j)=>x.classList.toggle('on',j==i))};
+let trayZ;document.addEventListener('scroll',e=>{const t_=e.target;if(t_.id!='tray')return;clearTimeout(trayZ);trayZ=setTimeout(()=>{trayHedef=null;noktaYaz(trayNo(t_))},120);},true);
+document.addEventListener('keydown',e=>{if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.tanit')&&(e.key=='ArrowRight'||e.key=='ArrowLeft'))trayGit(e.key=='ArrowRight'?1:-1);});
 $('q').addEventListener('input',kisiler);
 $('mto').addEventListener('change',e=>{M.cid=e.target.value?+e.target.value:'';mesaj();});
 $('mnext').addEventListener('click',()=>{M.i++;mesaj();});

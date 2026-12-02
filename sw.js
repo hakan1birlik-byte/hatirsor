@@ -1,5 +1,5 @@
 // Hatır Sor – service worker: çevrimdışı çalışma + günlük hatırlatma bildirimi
-const SURUM = 'hatirsor-v8';
+const SURUM = 'hatirsor-v9';
 const KABUK = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png'];
 
 self.addEventListener('install', e => {
