@@ -17,17 +17,3 @@ Sevdiklerini aramayı, doğum günlerini ve evlilik yıldönümlerini hatırlata
 - Kurulum: `supabase-kurulum.sql` dosyasını Supabase SQL Editor'da bir kez çalıştır
 
 Canlı adres: https://hakan1birlik-byte.github.io/hatirsor/
-
-## Yapay zekâ ile yaz (Claude / ChatGPT)
-
-Mesajlar sekmesindeki "Claude ile yaz" ve "ChatGPT ile yaz" düğmeleri, kişinin bilgileriyle 3 mesaj önerisini uygulamanın içinde gösterir. API anahtarları tarayıcıya hiç gitmez; Supabase'deki `hatirsor-yz` fonksiyonunda gizli ayar olarak durur. Yalnızca giriş yapmış kullanıcılar kullanabilir, kişi başı günde 40 istek sınırı vardır.
-
-Kurulum (bir kez):
-1. Supabase → SQL Editor: `supabase-yz-kurulum.sql` dosyasını çalıştırın.
-2. Supabase → Edge Functions → yeni fonksiyon `hatirsor-yz`: `supabase/functions/hatirsor-yz/index.ts` içeriğini yapıştırıp yayınlayın.
-3. Supabase → Edge Functions → Secrets:
-   - `ANTHROPIC_API_KEY` (console.anthropic.com) → Claude
-   - `OPENAI_API_KEY` (platform.openai.com) → ChatGPT
-   - İsteğe bağlı: `ANTHROPIC_MODEL`, `OPENAI_MODEL`, `HATIRSOR_YZ_SINIR`
-
-Anahtar eklenmemiş sağlayıcıda uygulama, isteği o sağlayıcının sitesinde açma seçeneği sunar.
