@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hatır Sor">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, kind, a little playful — a friend who nudges you to call
    IDEA: an old address book with a pencilled "last called" note next to every name
@@ -179,6 +179,54 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
 .kart svg{width:56px;height:56px;flex:none}
 .leg{display:flex;gap:14px;font-size:13px;color:var(--mute);margin:8px 4px 0}.leg i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--or);margin-right:5px}.leg i.c{background:var(--teal)}
 .vr{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}.vr[hidden]{display:none}.vr input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--or)}.vr .mid{display:flex;flex-direction:column}.vr input:disabled+.mid{opacity:.5}
+/* Bayram / kandil kartı */
+.fest{margin-top:18px;border-radius:24px;background:var(--tealbg);padding:16px;border:1px solid var(--line)}
+.fest h3{margin:0;font-size:21px;line-height:1.2;color:var(--teal)}
+.fest .sub{margin-top:2px}
+.fest h4{margin:14px 2px 6px;font-size:14px;font-weight:600;color:var(--mute);display:flex;justify-content:space-between}
+.mini{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--bg);margin-top:6px}
+.mini .av{width:34px;height:34px;font-size:13px}
+.mini .btn{min-height:38px;padding:0 12px;font-size:14px}
+.mini.ok{opacity:.6}
+.ok-t{font-size:14px;color:var(--teal);font-weight:600;white-space:nowrap}
+.fire{color:var(--or);font-weight:600}
+/* Karne */
+.karne{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.karne .stat b{font-size:22px;display:block;line-height:1.2}
+.cbar{display:flex;align-items:center;gap:10px;margin:8px 2px;font-size:14px}
+.cbar span{width:110px;flex:none}.cbar .bar{flex:1;margin:0;height:10px}.cbar em{font-style:normal;width:42px;text-align:right;color:var(--mute)}
+.aylar{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:8px}
+.aylar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--mute)}
+.aylar i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:var(--teal);min-height:3px}
+.aylar b{font-size:12px;color:var(--ink);font-weight:600}
+.queue{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--sun);color:#2a1a00;margin-bottom:6px}
+.queue .mid{font-size:14px}.queue .btn{background:#2a1a00;color:#fff;min-height:40px}
+.ai{display:flex;gap:8px;margin-top:8px}.ai .btn{flex:1}
+.chk{display:flex;align-items:center;gap:10px;margin:10px 2px 0;font-size:15px;color:var(--ink)}
+.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--teal)}
+select:disabled{opacity:.55}
+.sayac{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.say{flex:none;width:118px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:12px 10px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.say b{display:block;font-size:30px;line-height:1;color:var(--or);font-weight:800}
+.say span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.say em{display:block;font-style:normal;font-size:14px;font-weight:600;margin-top:6px;line-height:1.25}
+.say.bugun{background:var(--sun);border-color:var(--sun);color:#2a1a00}.say.bugun span{color:#2a1a00}
+.kitaplar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kitap{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:8px 6px 10px;font:inherit;color:var(--ink);cursor:pointer;text-align:center}
+.kitap svg{width:100%;max-width:74px;height:auto;display:block;margin:0 auto 6px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+.kitap b{display:block;font-size:13px;line-height:1.2}.kitap span{display:block;font-size:11px;color:var(--mute);margin-top:2px;line-height:1.2}
+.kitap[aria-pressed=true]{border-color:var(--teal);background:var(--tealbg)}
+.ayk{margin-top:12px;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.ayk .kb{font-weight:600;color:var(--teal);font-size:15px}
+.ayk .ar{font-family:Amiri,'Noto Naskh Arabic','Traditional Arabic',serif;font-size:25px;line-height:2;margin:10px 0 6px;text-align:right}
+.ayk .tr{font-size:17px;line-height:1.55;margin:8px 0}
+.rozetler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.rozet{border-radius:18px;padding:12px 8px;text-align:center;background:var(--card);border:1px solid var(--line)}
+.rozet i{font-style:normal;font-size:30px;display:block;line-height:1.1}.rozet b{display:block;font-size:13px;margin-top:4px;line-height:1.2}.rozet span{display:block;font-size:11px;color:var(--mute);margin-top:3px;line-height:1.25}
+.rozet.yok{opacity:.42;filter:grayscale(1)}
+.hafta{display:flex;align-items:flex-end;gap:5px;height:90px;margin-top:8px}
+.hafta div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mute)}
+.hafta i{display:block;width:100%;border-radius:7px 7px 3px 3px;background:var(--or);min-height:3px}.hafta b{font-size:12px;color:var(--ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -197,16 +245,26 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
     <div id="kuyari"></div>
     <input class="search" id="q" type="search" placeholder="İsim ara" aria-label="İsim ara">
     <div class="chips" id="kfil" style="margin-top:10px"></div>
+    <div class="chips" id="kcem" style="margin-top:6px"></div>
     <div class="list" id="klist" style="margin-top:6px"></div>
   </section>
   <section id="t-mesaj" hidden>
     <h2>Mesaj ilhamı</h2>
+    <div class="seg" id="mmod" style="margin-bottom:6px"></div>
+    <div id="mqueue"></div>
     <label for="mto">Kime?</label>
     <select id="mto"></select>
+    <div id="msablon">
     <label>Konu</label>
     <div class="ktiles" id="mcat"></div>
     <label>Ton</label>
     <div class="seg" id="mtone"></div>
+    </div>
+    <div id="dini" hidden>
+      <label>Kutsal kitap</label>
+      <div class="kitaplar" id="dkitap"></div>
+      <div id="dgos"></div>
+    </div>
     <div class="paper">
       <textarea id="mtext" aria-label="Mesaj metni"></textarea>
       <div class="acts">
@@ -216,6 +274,11 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
       </div>
     </div>
     <p class="hint" id="mhint">Metni dilediğin gibi düzenleyebilirsin; şablon yalnızca başlangıç.</p>
+    <div id="maibox">
+    <h2>Yapay zekâya yazdır</h2>
+    <p class="hint" style="margin-top:0">Kişinin bilgileriyle hazır bir istek oluşturur; Claude ya da ChatGPT sana 3 farklı mesaj yazar. Beğendiğini kopyalayıp buraya yapıştırabilirsin. Telefon numarası gönderilmez.</p>
+    <div class="ai"><a class="btn ghost" id="maiC" href="#" target="_blank" rel="noopener">Claude ile yaz</a><a class="btn ghost" id="maiG" href="#" target="_blank" rel="noopener">ChatGPT ile yaz</a></div>
+    </div>
   </section>
 </main>
 </div>
@@ -248,14 +311,112 @@ const sikAd=n=>!n?'hatırlatma yok':(SIK.find(s=>s[0]==n)||[0,n+' günde bir'])[
 const once=n=>n==0?'bugün':n==1?'dün':n+' gün önce';
 const sonra=n=>n==0?'Bugün':n==1?'Yarın':n+' gün sonra';
 
+/* ---------- Yakınlık çemberleri ---------- */
+const CEMBER=[['cekirdek','Çekirdek aile',3],['yakin','Yakın çevre',7],['dost','Dostlar',30],['tanidik','Tanıdıklar',90]];
+let CS;try{CS=JSON.parse(ls0('hatirsor-cember'))}catch(e){}
+if(!CS||typeof CS!='object')CS={};
+for(const[c,,v]of CEMBER)if(!CS[c])CS[c]=v;
+function ls0(k){try{return localStorage.getItem(k)}catch(e){return null}}
+const cemAd=c=>(CEMBER.find(x=>x[0]==c)||[0,''])[1];
+function cemberi(k){
+  if(k.cember)return k.cember;
+  if(!k.every)return'tanidik';
+  if(k.rel=='Kardeş')return'cekirdek';
+  if(k.rel=='Aile')return k.every<=7?'cekirdek':'yakin';
+  if(k.rel=='Arkadaş')return k.every<=14?'yakin':'dost';
+  return k.every<=30?'dost':'tanidik';
+}
+
+/* ---------- Esnek hatırlatma: aynı kişi hep aynı gün aranmasın ---------- */
+let KAYDIR=ls0('hatirsor-kaydir')!=='0';
+const hash=s=>{let h=5381;for(const c of String(s))h=(h*33+c.charCodeAt(0))>>>0;return h};
+const aralik=e=>e<7?0:e<=7?1:e<=14?2:e<=30?3:e<=90?5:7;
+// Her arama döngüsü için sabit (yenileyince değişmeyen) ±birkaç günlük kayma
+const kayma=(k,taban)=>{if(!KAYDIR)return 0;const r=aralik(k.every);return r?hash(k.id+'|'+taban)%(2*r+1)-r:0};
+
+/* ---------- Dini, millî ve özel günler ---------- */
+// İslami günler: Diyanet İşleri Başkanlığı dini günler takvimi. Yeni yıl yayımlanınca buraya eklenir.
+// [tarih, tür, ad, gün sayısı, mesaj konusu]
+const ISLAMI=[
+  ['2026-12-10','kandil','Regaip Kandili ve Üç Ayların Başlangıcı',1,'kandil'],
+  ['2027-01-04','kandil','Miraç Kandili',1,'kandil'],
+  ['2027-01-22','kandil','Berat Kandili',1,'kandil'],
+  ['2027-02-08','dini','Ramazan Başlangıcı',1,'ramazan'],
+  ['2027-03-05','kandil','Kadir Gecesi',1,'kandil'],
+  ['2027-03-09','bayram','Ramazan Bayramı',3,'bayram'],
+  ['2027-05-16','bayram','Kurban Bayramı',4,'bayram'],
+  ['2027-06-06','dini','Hicri Yılbaşı',1,'hicri'],
+  ['2027-06-15','dini','Aşure Günü',1,'asure'],
+  ['2027-08-13','kandil','Mevlid Kandili',1,'kandil'],
+  ['2027-11-29','dini','Üç Ayların Başlangıcı',1,'kandil'],
+  ['2027-12-02','kandil','Regaip Kandili',1,'kandil'],
+  ['2027-12-24','kandil','Miraç Kandili',1,'kandil']
+];
+const DINI_SON='2027-12-31';
+// Yahudi bayramları (ilk gün; bayram bir önceki akşam gün batımında başlar)
+const YAHUDI=[
+  ['2026-12-05','Hanuka',8],['2027-04-22','Pesah (Hamursuz Bayramı)',8],['2027-10-02','Roş Aşana (Yahudi Yeni Yılı)',2],
+  ['2027-10-11','Yom Kipur',1],['2027-12-25','Hanuka',8]
+];
+// Millî günler: [ay, gün, ad, kutlama/anma]
+const MILLI=[[3,8,'Dünya Kadınlar Günü','milli'],[3,18,'Çanakkale Zaferi ve Şehitleri Anma Günü','anma'],[4,23,'23 Nisan Ulusal Egemenlik ve Çocuk Bayramı','milli'],
+  [5,1,'1 Mayıs Emek ve Dayanışma Günü','milli'],[5,19,"19 Mayıs Atatürk'ü Anma, Gençlik ve Spor Bayramı",'milli'],[7,15,'15 Temmuz Demokrasi ve Millî Birlik Günü','anma'],
+  [8,30,'30 Ağustos Zafer Bayramı','milli'],[10,29,'29 Ekim Cumhuriyet Bayramı','milli'],[11,10,"10 Kasım Atatürk'ü Anma Günü",'anma']];
+function nPazar(y,ay,n){const d=new Date(y,ay,1);d.setDate(1+(7-d.getDay())%7+(n-1)*7);return d}
+// Paskalya (Batı) ve Ortodoks Paskalyası hesapları
+function paskalya(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),ay=Math.floor((h+l-7*m+114)/31),gn=(h+l-7*m+114)%31+1;return new Date(y,ay-1,gn)}
+function ortodoks(y){const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,ay=Math.floor((d+e+114)/31),gn=(d+e+114)%31+1;return add(new Date(y,ay-1,gn),13)}
+const DINLER=[['islam','İslam'],['hristiyan','Hristiyanlık'],['yahudi','Yahudilik']];
+const dinOf=k=>k.din||'islam';
+let BENIM_DIN=ls0('hatirsor-din')||'islam',MILLI_AC=ls0('hatirsor-milli')!=='0';
+const dinGoster=d=>d==BENIM_DIN||ls0('hatirsor-tumdin')==='1'||K.some(k=>dinOf(k)==d);
+function ozelGunler(){
+  const l=[];
+  if(dinGoster('islam'))for(const[t,tur,ad,sure,cat]of ISLAMI)l.push({d:parse(t),tur,ad,sure,cat,din:'islam'});
+  if(dinGoster('yahudi'))for(const[t,ad,sure]of YAHUDI)l.push({d:parse(t),tur:'diger',ad,sure,cat:'yahudi',din:'yahudi'});
+  for(const y of[T.getFullYear(),T.getFullYear()+1]){
+    l.push({d:nPazar(y,4,2),tur:'anneler',ad:'Anneler Günü',sure:1,cat:'anneler'});
+    l.push({d:nPazar(y,5,3),tur:'babalar',ad:'Babalar Günü',sure:1,cat:'babalar'});
+    l.push({d:new Date(y,10,24),tur:'ogretmen',ad:'Öğretmenler Günü',sure:1,cat:'ogretmen'});
+    if(dinGoster('hristiyan')){
+      l.push({d:new Date(y,11,25),tur:'diger',ad:'Noel',sure:1,cat:'hristiyan',din:'hristiyan'});
+      const p=paskalya(y),o=ortodoks(y);
+      l.push({d:p,tur:'diger',ad:iso(p)==iso(o)?'Paskalya':'Paskalya (Katolik ve Protestan)',sure:1,cat:'hristiyan',din:'hristiyan'});
+      if(iso(p)!=iso(o))l.push({d:o,tur:'diger',ad:'Ortodoks Paskalyası',sure:1,cat:'hristiyan',din:'hristiyan'});
+    }
+    if(MILLI_AC)for(const[ay,g,ad,cat]of MILLI)l.push({d:new Date(y,ay-1,g),tur:'milli',ad,sure:1,cat});
+  }
+  for(const g of l){g.key=g.tur+'-'+iso(g.d);g.gun=diff(g.d,T);g.son=g.gun+g.sure-1;}
+  return l.filter(g=>g.son>=0).sort((a,b)=>a.gun-b.gun);
+}
+const PENCERE=7; // her özel gün 1 hafta önceden geri sayımla hatırlatılır
+const yakinGunler=()=>ozelGunler().filter(g=>g.gun<=PENCERE);
+const listeliMi=g=>g.tur!='milli';
+const aktifGun=()=>yakinGunler().find(g=>listeliMi(g)&&(()=>{const l=gunListesi(g);return l.ara.length+l.mesaj.length>0})())||yakinGunler().find(listeliMi);
+// Kişi bazında ayarlar (eklenmemişse yakınlıktan tahmin edilir)
+const bayramTip=k=>k.bayram||(['Aile','Kardeş','Öğretmen','Komşu'].includes(k.rel)?'ara':'mesaj');
+const kandilAc=k=>k.kandil!==undefined?!!k.kandil:k.rel!='İş';
+const rolu=k=>{if(k.rol!==undefined)return k.rol;const s=((k.name||'')+' '+(k.hitap||'')).toLocaleLowerCase('tr');return/anne/.test(s)?'anne':/baba/.test(s)?'baba':''};
+function gunListesi(g){
+  if(g.tur=='bayram'||g.tur=='diger'){const d=g.din||'islam',l=K.filter(k=>dinOf(k)==d);return{ara:l.filter(k=>bayramTip(k)=='ara'),mesaj:l.filter(k=>bayramTip(k)=='mesaj')};}
+  if(g.tur=='kandil'||g.tur=='dini')return{ara:[],mesaj:K.filter(k=>dinOf(k)=='islam'&&bayramTip(k)!='yok'&&kandilAc(k))};
+  if(g.tur=='anneler')return{ara:K.filter(k=>rolu(k)=='anne'),mesaj:[]};
+  if(g.tur=='babalar')return{ara:K.filter(k=>rolu(k)=='baba'),mesaj:[]};
+  if(g.tur=='ogretmen')return{ara:[],mesaj:K.filter(k=>k.rel=='Öğretmen')};
+  return{ara:[],mesaj:[]};
+}
+const geriSayim=g=>g.gun>1?g.gun+' gün kaldı':g.gun==1?'Yarın':g.gun==0?'Bugün':(1-g.gun)+'. gün';
+const kutlu=(k,key)=>Array.isArray(k.kutlu)&&k.kutlu.includes(key);
+function kutlaIsaretle(k,key){k.kutlu=(k.kutlu||[]).filter(x=>parse(x.slice(x.indexOf('-')+1))>=add(T,-400));if(!k.kutlu.includes(key))k.kutlu.push(key);}
+
 function ornek(){
   const ago=n=>iso(add(T,-n));
   const md=(n,y)=>{const d=add(T,n);return iso(new Date(d.getFullYear()-y,d.getMonth(),d.getDate()))};
   return [
-    {id:1,name:'Annem',hitap:'Canım annem',rel:'Aile',phone:'0532 000 00 01',every:3,hist:[ago(2),ago(5),ago(9)],bday:md(12,64),anniv:md(41,42)},
+    {id:1,name:'Annem',hitap:'Canım annem',rel:'Aile',konu:'bahçedeki domatesler',notlar:'Emekli öğretmen, bahçeyle uğraşıyor',phone:'0532 000 00 01',every:3,hist:[ago(2),ago(5),ago(9)],bday:md(12,64),anniv:md(41,42)},
     {id:2,name:'Babam',hitap:'Canım babam',rel:'Aile',phone:'0532 000 00 02',every:3,hist:[ago(4),ago(9)],bday:md(96,68),anniv:md(41,42)},
     {id:3,name:'Ayşe Teyze',hitap:'Ayşe Teyzeciğim',rel:'Aile',phone:'0533 000 00 03',every:14,hist:[ago(31)],bday:md(0,58)},
-    {id:4,name:'Murat Yılmaz',hitap:'Murat',rel:'Arkadaş',phone:'0535 000 00 04',every:30,hist:[ago(46),ago(80)],bday:md(3,34)},
+    {id:4,name:'Murat Yılmaz',hitap:'Murat',rel:'Arkadaş',konu:'yeni işin',notlar:'Fenerbahçeli, geçen ay iş değiştirdi',phone:'0535 000 00 04',every:30,hist:[ago(46),ago(80)],bday:md(3,34)},
     {id:5,name:'Selin & Emre',hitap:'Selin, Emre',rel:'Arkadaş',phone:'0536 000 00 05',every:30,hist:[ago(20)],anniv:md(0,5)},
     {id:6,name:'Kemal Hoca',hitap:'Kemal Hocam',rel:'Öğretmen',phone:'0537 000 00 06',every:90,hist:[ago(124)],bday:md(27,71)},
     {id:7,name:'Deniz Kaya',hitap:'Deniz Bey',rel:'İş',phone:'0538 000 00 07',every:60,hist:[ago(15)],bday:md(-40,40)},
@@ -270,8 +431,11 @@ let ORNEK=ls.get('hatirsor-ornek')=='1';
 const kaydet=()=>{yerelKaydet();if(!ORNEK)gonderPlanla();};
 const yerelKaydet=()=>{
   ls.set('hatirsor-v1',JSON.stringify(K));ls.set('hatirsor-ornek',ORNEK?'1':'0');
-  // Bildirimleri hazırlayan arka plan çalışanı da okuyabilsin diye bir kopya
-  if('caches' in window)caches.open('hs-data').then(c=>c.put('data.json',new Response(JSON.stringify(K),{headers:{'Content-Type':'application/json'}}))).catch(()=>{});
+  ls.set('hatirsor-cember',JSON.stringify(CS));ls.set('hatirsor-kaydir',KAYDIR?'1':'0');
+  // Bildirimleri hazırlayan arka plan çalışanı da okuyabilsin diye bir kopya (ara listesi ve önümüzdeki özel günler hesaplanmış hâlde)
+  const veri={kisiler:K.map(k=>({name:k.name,bday:k.bday,anniv:k.anniv,every:k.every||0,due:k.every?iso(durum(k).due):''})),
+    ozel:ozelGunler().filter(g=>g.gun<=60).map(g=>{const l=gunListesi(g);return{t:iso(g.d),sure:g.sure,ad:g.ad,ara:l.ara.map(k=>k.name),mesaj:l.mesaj.length}})};
+  if('caches' in window)caches.open('hs-data').then(c=>c.put('data.json',new Response(JSON.stringify(veri),{headers:{'Content-Type':'application/json'}}))).catch(()=>{});
 };
 const byId=id=>K.find(k=>k.id==id);
 // Arama kaydı: eski kayıtlar 'YYYY-MM-DD', yeniler {t:'YYYY-MM-DDTHH:MM', dk:sayı|null}
@@ -285,10 +449,83 @@ const sureYaz=dk=>dk==null?'':dk==0?'ulaşılamadı':dk<60?dk+' dk':Math.floor(d
 function durum(k){
   const son=k.hist&&k.hist.length?parse(hT(k.hist[0])):null;
   if(!k.every)return {son,gecen:son?diff(T,son):null,kalan:Infinity,due:null,yok:true};
-  const due=son?add(son,k.every):k.start?add(parse(k.start),k.every):T;
+  const taban=son?hT(k.hist[0]):k.start||'';
+  const due=son?add(son,k.every+kayma(k,taban)):k.start?add(parse(k.start),k.every+kayma(k,taban)):T;
   return {son,gecen:son?diff(T,son):null,kalan:diff(due,T),due};
 }
+/* ---------- Seri ve istatistik ---------- */
+// Üst üste kaç kez zamanında arandı (biraz gecikme payı tanınır)
+function seri(k){
+  if(!k.every)return{n:0,gun:0};const h=[...new Set((k.hist||[]).map(hT))].sort().reverse();if(!h.length)return{n:0,gun:0};
+  const pay=Math.max(1,Math.ceil(k.every*.25))+aralik(k.every);
+  if(durum(k).kalan<-pay)return{n:0,gun:0};
+  let n=1;for(let i=1;i<h.length;i++){if(diff(parse(h[i-1]),parse(h[i]))<=k.every+pay)n++;else break;}
+  return{n,gun:diff(T,parse(h[n-1]))};
+}
+function seriMetni(k,s=seri(k)){
+  if(s.n<3)return'';
+  const g=Math.max(s.gun,k.every*(s.n-1));
+  const sure=k.every>=28?Math.max(1,Math.round(g/30))+' aydır':k.every>=7?Math.max(1,Math.round(g/7))+' haftadır':g+' gündür';
+  return sure+' aksatmadan · '+s.n+' kez üst üste';
+}
+function karne(){
+  const ay=iso(T).slice(0,7),tum=K.flatMap(k=>(k.hist||[]).map(hT)),dz=K.filter(k=>k.every);
+  const buAy=tum.filter(d=>d.startsWith(ay)).length;
+  const zam=dz.filter(k=>durum(k).kalan>=0).length,oran=dz.length?Math.round(zam/dz.length*100):0;
+  const seriler=K.map(k=>({k,s:seri(k)})).filter(x=>x.s.n>=2).sort((a,b)=>b.s.n-a.s.n);
+  return{buAy,oran,seriler,tum};
+}
+/* ---------- Haftalık / aylık istatistik ve rozetler ---------- */
+const haftaBasi=d=>add(d,-((d.getDay()+6)%7));
+function istat(){
+  const H=K.flatMap(k=>(k.hist||[]).map(h=>({k,d:hT(h)})));
+  const hb=haftaBasi(T),hafta=[];
+  for(let i=7;i>=0;i--){const b=add(hb,-7*i),son=add(b,7),l=H.filter(x=>{const t=parse(x.d);return t>=b&&t<son});hafta.push({b,n:l.length,kisi:new Set(l.map(x=>x.k.id)).size});}
+  const ayl=o=>{const d=new Date(T.getFullYear(),T.getMonth()-o,1),a=iso(d).slice(0,7),l=H.filter(x=>x.d.startsWith(a));return{ad:AY[d.getMonth()],n:l.length,kisi:new Set(l.map(x=>x.k.id)).size}};
+  const aySay={},hfSay={};for(const x of H){aySay[x.d.slice(0,7)]=(aySay[x.d.slice(0,7)]||0)+1;const w=iso(haftaBasi(parse(x.d)));hfSay[w]=(hfSay[w]||0)+1;}
+  const ayKisi={};for(const x of H){const a=x.d.slice(0,7);(ayKisi[a]=ayKisi[a]||new Set).add(x.k.id);}
+  return{H,hafta,buH:hafta[7],gecH:hafta[6],buA:ayl(0),gecA:ayl(1),aySay,hfSay,ayKisi};
+}
+const ROZET=[
+ ['ilk','📞','İlk Adım','İlk aramanı kaydet'],
+ ['hafta5','⭐','Haftanın Yıldızı','Bir haftada 5 arama yap'],
+ ['d4','📅','4 Hafta Aksatmadan','4 hafta üst üste her hafta en az 1 arama'],
+ ['d12','🏅','3 Ay Aksatmadan','12 hafta üst üste her hafta arama'],
+ ['seri5','🔥','Seri Ustası','Bir kişiyi 5 kez üst üste zamanında ara'],
+ ['seri10','🏆','Efsane Seri','Bir kişiyle 10\'luk seri'],
+ ['duzenli','🎯','Tam Zamanında','En az 5 kişinin %80\'i zamanında'],
+ ['aile','❤️','Aile Bağı','Çekirdek ailenin hepsi zamanında aranmış'],
+ ['hatir10','🤝','Hatır Bilen','Bir ayda 10 farklı kişiyi ara'],
+ ['ay20','🌙','Ayın Yıldızı','Bir ayda 20 arama'],
+ ['kopru','🌉','Gönül Köprüsü','3 aydan uzun aradan sonra birini yeniden ara'],
+ ['bayram','🎉','Bayram Ruhu','Bir bayramda 5 kişiyi ara ya da mesaj at'],
+ ['kandil','🕯️','Kandil Gönlü','Bir kandilde 5 kişiye mesaj at'],
+ ['ayet','📖','Güzel Söz','Bir ayet, hadis ya da kutsal kitap pasajı paylaş'],
+ ['yuz','💯','Yüzler Kulübü','Toplam 100 arama']];
+function rozetler(){
+  const st=istat(),kr=karne(),hb=haftaBasi(T),art=n=>{for(let i=0;i<n;i++)if(!st.hfSay[iso(add(hb,-7*i))])return false;return true};
+  const kut={};for(const k of K)for(const x of k.kutlu||[])kut[x]=(kut[x]||0)+1;
+  const maxK=r=>Math.max(0,...Object.entries(kut).filter(([x])=>r.test(x)).map(([,n])=>n));
+  const cek=K.filter(k=>k.every&&cemberi(k)=='cekirdek');
+  const kopru=K.some(k=>{const h=[...new Set((k.hist||[]).map(hT))].sort();for(let i=1;i<h.length;i++)if(diff(parse(h[i]),parse(h[i-1]))>=90)return true;return false});
+  const ok={ilk:st.H.length>=1,hafta5:Object.values(st.hfSay).some(n=>n>=5),d4:art(4)||art(5)&&!st.hfSay[iso(hb)],d12:art(12),
+    seri5:kr.seriler.some(x=>x.s.n>=5),seri10:kr.seriler.some(x=>x.s.n>=10),duzenli:K.filter(k=>k.every).length>=5&&kr.oran>=80,
+    aile:cek.length>0&&cek.every(k=>durum(k).kalan>=0),hatir10:Object.values(st.ayKisi).some(x=>x.size>=10),ay20:Object.values(st.aySay).some(n=>n>=20),
+    kopru,bayram:maxK(/^(bayram|diger)-/)>=5,kandil:maxK(/^(kandil|dini)-/)>=5,ayet:+(ls0('hatirsor-dini')||0)>0,yuz:st.H.length>=100};
+  // d4: içinde bulunduğumuz hafta henüz bitmediyse önceki 4 hafta da sayılır
+  if(!ok.d4){let t=true;for(let i=1;i<=4;i++)if(!st.hfSay[iso(add(hb,-7*i))])t=false;ok.d4=t;}
+  return ROZET.map(r=>({id:r[0],ikon:r[1],ad:r[2],ac:r[3],var:!!ok[r[0]]}));
+}
+function rozetKontrol(){
+  if(ORNEK)return;
+  const l=rozetler().filter(r=>r.var).map(r=>r.id);let eski=null;try{eski=JSON.parse(ls0('hatirsor-rozet'))}catch(e){}
+  ls.set('hatirsor-rozet',JSON.stringify(l));
+  if(!Array.isArray(eski))return;
+  const yeni=rozetler().filter(r=>r.var&&!eski.includes(r.id));
+  if(yeni.length)setTimeout(()=>bildir('Yeni rozet: '+yeni.map(r=>r.ikon+' '+r.ad).join(', ')+' 🎉'),400);
+}
 function sonraki(s){if(!s)return null;const o=parse(s);let d=new Date(T.getFullYear(),o.getMonth(),o.getDate());if(d<T)d=new Date(T.getFullYear()+1,o.getMonth(),o.getDate());return{d,gun:diff(d,T),yil:o.getFullYear()<1800?null:d.getFullYear()-o.getFullYear()}}
+const turAd=g=>g.tur=='bayram'?'Bayram · '+g.sure+' gün':g.tur=='kandil'?'Kandil':g.tur=='dini'?'Dini gün':g.tur=='milli'?(g.cat=='anma'?'Anma günü':'Millî gün'):g.din=='hristiyan'?'Hristiyan bayramı':g.din=='yahudi'?'Yahudi bayramı':'Özel gün';
 function olaylar(maks){
   const out=[];
   for(const k of K){
@@ -297,6 +534,7 @@ function olaylar(maks){
   }
   const y=new Date(T.getFullYear()+(T.getMonth()==0&&T.getDate()==1?0:1),0,1),yg=diff(y,T);
   if(yg<=maks)out.push({k:null,tur:'Herkese',cat:'yeniyil',d:y,gun:yg,ek:'Yılbaşı'});
+  for(const g of ozelGunler())if(g.gun<=maks&&g.gun>=0)out.push({k:null,ad:g.ad,tur:turAd(g),cat:g.cat,d:g.d,gun:g.gun,ek:g.tur=='bayram'?(g.gun==1?'Bugün arefe':'Arefe '+gun(add(g.d,-1))):g.sure>1?g.sure+' gün':'Herkese'});
   return out.sort((a,b)=>a.gun-b.gun);
 }
 const av=(k,s='')=>k.foto?`<span class="av foto" aria-hidden="true"><img src="${esc(k.foto)}" alt="" loading="lazy"></span>`:`<span class="av" style="background:${RENK[k.id%RENK.length]}${s}" aria-hidden="true">${esc(k.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toLocaleUpperCase('tr'))}</span>`;
@@ -306,11 +544,11 @@ function aramaSatiri(k){
   const b=sonraki(k.bday);
   const ne=s.yok?(b?'Doğum günü '+sonra(b.gun).toLocaleLowerCase('tr'):'Sadece özel günler'):s.kalan<0?`<b>${-s.kalan} gün gecikti</b>`:s.kalan==0?'<b>Bugün aranmalı</b>':sonra(s.kalan)+' · '+esc(sikAd(k.every));
   const son=k.hist&&k.hist[0];
-  return `<div class="row" role="button" tabindex="0" data-open="${k.id}">${av(k)}<div class="mid"><div class="nm">${esc(k.name)}</div><div class="sub">${ne}</div><div class="sub">${son&&son.tur=='mesaj'?'Son mesaj':'Son arama'} ${s.son?once(s.gecen):'yok'}</div>${s.yok?'':`<div class="bar${s.kalan<0?' over':''}"><i style="width:${pct}%"></i></div>`}</div><button class="btn" data-ara="${k.id}">Aradım</button></div>`;
+  return `<div class="row" role="button" tabindex="0" data-open="${k.id}">${av(k)}<div class="mid"><div class="nm">${esc(k.name)}${seri(k).n>=3?` <span class="fire" title="${seri(k).n} kez üst üste zamanında">🔥${seri(k).n}</span>`:''}</div><div class="sub">${ne}</div><div class="sub">${son&&son.tur=='mesaj'?'Son mesaj':'Son arama'} ${s.son?once(s.gecen):'yok'}</div>${s.yok?'':`<div class="bar${s.kalan<0?' over':''}"><i style="width:${pct}%"></i></div>`}</div><button class="btn" data-ara="${k.id}">Aradım</button></div>`;
 }
 function olaySatiri(e,big){
-  const k=e.k,ad=k?k.name:'Yeni yıl';
-  return `<div class="ev${big?' big':''}"><div class="cal"><b>${e.d.getDate()}</b><span>${AY[e.d.getMonth()].slice(0,3)}</span></div><div class="mid"><div class="nm">${esc(ad)}</div><div class="sub">${esc(e.tur)} · ${esc(e.ek)}${big?'':' · '+sonra(e.gun)}</div></div><button class="btn ${big?'':'ghost'}" data-msg="${k?k.id:''}" data-cat="${e.cat}">Mesaj yaz</button></div>`;
+  const k=e.k,ad=k?k.name:e.ad||'Yeni yıl';
+  return `<div class="ev${big?' big':''}"><div class="cal"><b>${e.d.getDate()}</b><span>${AY[e.d.getMonth()].slice(0,3)}</span></div><div class="mid"><div class="nm">${esc(ad)}</div><div class="sub">${esc(e.tur)} · ${esc(e.ek)}${big?'':' · '+sonra(e.gun)}</div></div><button class="btn ${big?'':'ghost'}" data-msg="${k?k.id:''}" data-cat="${e.cat}" data-gun="${esc(k?'':e.ad||'')}">Mesaj yaz</button></div>`;
 }
 
 function bugun(){
@@ -332,6 +570,9 @@ function bugun(){
    <button class="oz ${gec.length?'hot':''}" data-liste="ara"><b>${gec.length}</b><span>Aranacak</span></button>
    <button class="oz ${bug.length?'sun':''}" data-liste="kutla"><b>${bug.length}</b><span>Bugün kutla</span></button>
    <button class="oz" data-liste="hafta"><b>${hafta.length}</b><span>Bu hafta</span></button></div>`;
+  const yg=yakinGunler();
+  if(yg.length)h+=`<h2>Geri sayım <small>önümüzdeki 7 gün</small></h2><div class="sayac">${yg.map(g=>`<button class="say${g.gun<=0?' bugun':''}" data-msg="" data-cat="${g.cat}" data-gad="${esc(g.ad)}"><b>${g.gun>0?g.gun:'🎉'}</b><span>${g.gun>1?'gün kaldı':g.gun==1?'yarın':g.gun==0?'bugün':(1-g.gun)+'. gün'}</span><em>${esc(g.ad)}</em></button>`).join('')}</div>`;
+  const ag=aktifGun();if(ag)h+=festKart(ag);
   // Önümüzdeki 14 gün: noktalar özel günleri ve arama sırasını gösterir, isimler dokununca açılır
   const ev14=olaylar(13),gunler=[];
   for(let i=0;i<14;i++){const d=add(T,i),e=ev14.filter(x=>x.gun==i).length,c=ara.filter(x=>i==0?x[1].kalan<=0:x[1].kalan==i).length;gunler.push({d,i,e,c});}
@@ -341,15 +582,43 @@ function bugun(){
   const ay=iso(T).slice(0,7);let say=0,dk=0;for(const k of K)for(const x of k.hist||[])if(hT(x).startsWith(ay)){say++;if(x.dk)dk+=x.dk}
   const sonraki_=ev.find(e=>e.gun>0);
   const oneri=bug.length?{cat:bug[0].cat,id:bug[0].k.id,b:'Bugün '+(bug[0].cat=='dogum'?'doğum günü':'yıldönümü')+' var',a:'Hazır mesajlardan birini seç, istersen düzenle.'}
-   :sonraki_?{cat:sonraki_.cat,id:sonraki_.k?sonraki_.k.id:'',b:(sonraki_.k?sonraki_.tur:'Yeni yıl')+' '+sonra(sonraki_.gun).toLocaleLowerCase('tr'),a:'Mesajını şimdiden hazırla.'}
+   :sonraki_?{cat:sonraki_.cat,id:sonraki_.k?sonraki_.k.id:'',gad:sonraki_.k?'':sonraki_.ad||'',b:(sonraki_.k?sonraki_.tur:(sonraki_.ad||'Yeni yıl'))+' '+sonra(sonraki_.gun).toLocaleLowerCase('tr'),a:'Mesajını şimdiden hazırla.'}
    :{cat:'halhatir',id:'',b:'Uzun zamandır konuşmadığın biri var mı?',a:'Kısa bir "nasılsın" mesajı gönül alır.'};
   h+=`<h2>Bu ay <small>${AY[T.getMonth()]}</small></h2>
   <div class="kart" style="background:var(--tealbg)"><div class="mid"><div class="nm">${say} görüşme${dk?' · '+sureYaz(dk):''}</div><div class="sub">${say?'Sevdiklerinin hatırını sormaya devam.':'Bu ay henüz görüşme kaydı yok.'}</div></div></div>
-  <button class="kart" style="width:100%;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer" data-msg="${oneri.id}" data-cat="${oneri.cat}">${ANIM[oneri.cat]}<div class="mid"><div class="nm">${esc(oneri.b)}</div><div class="sub">${oneri.a}</div></div></button>`;
+  <button class="kart" style="width:100%;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer" data-msg="${oneri.id}" data-cat="${oneri.cat}" data-gad="${esc(oneri.gad||'')}">${ANIM[oneri.cat]}<div class="mid"><div class="nm">${esc(oneri.b)}</div><div class="sub">${oneri.a}</div></div></button>`;
+  {const kr=karne(),en=kr.seriler[0],st=istat(),rz=rozetler(),kaz=rz.filter(r=>r.var),fark=st.buH.n-st.gecH.n;
+  h+=`<h2>Karnem <small>haftalık</small></h2><div class="karne">
+   <div class="stat"><span>Bu hafta</span><b>${st.buH.n}</b></div>
+   <div class="stat"><span>Geçen hafta</span><b>${st.gecH.n}</b></div>
+   <div class="stat"><span>Zamanında</span><b>%${kr.oran}</b></div></div>
+   <p class="hint">${fark>0?`Geçen haftadan ${fark} fazla, harika! 📈`:fark<0?`Geçen hafta ${st.gecH.n} kez hatır sormuştun; biraz daha gayret 💪`:st.buH.n?'Geçen haftayla aynı tempodasın.':'Bu hafta henüz kayıt yok.'}${en&&en.s.n>=3?` En uzun seri: ${esc(en.k.name)} 🔥${en.s.n}.`:''}</p>
+   <div class="row" role="button" tabindex="0" data-karne style="margin-top:8px"><div class="mid"><div class="nm">Rozetlerim · ${kaz.length}/${rz.length}</div><div class="sub" style="font-size:22px;letter-spacing:2px">${kaz.length?kaz.map(r=>r.ikon).join(''):'Henüz rozet yok, ilk aramanla başla!'}</div></div></div>
+   <div class="acts"><button class="btn line" data-karne>Tüm istatistikler</button></div>`;}
   const tamEkran=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   if(!tamEkran&&(cihaz=='ios'||cihaz=='android')&&ls.get('hatirsor-kur')!='gizle')
     h=`<div class="ev" style="margin-top:18px"><div class="mid"><div class="nm">Telefonuna uygulama gibi ekle</div><div class="sub">${KURMA?'Tek dokunuşla ana ekranına eklenir.':cihaz=='ios'?'Safari\'de alttaki <b>Paylaş</b> › <b>Ana Ekrana Ekle</b>. Bildirimler de ancak böyle çalışır.':'Chrome\'da sağ üstteki <b>⋮</b> › <b>Ana ekrana ekle</b>.'}</div></div>${KURMA?'<button class="btn or" data-kur>Ekle</button>':''}<button class="x" data-kurgizle aria-label="Kapat">×</button></div>`+h;
   $('t-bugun').innerHTML=h;
+  rozetKontrol();
+}
+function festKart(g){
+  const l=gunListesi(g),ne=geriSayim(g).toLocaleLowerCase('tr');
+  const bas={bayram:'Bayramda aranacaklar',diger:'Bayramda aranacaklar',anneler:'Anneler Günü\'nde aranacaklar',babalar:'Babalar Günü\'nde aranacaklar'}[g.tur]||'Aranacaklar';
+  const mbas={kandil:'Kandil mesajı atılacaklar',ogretmen:'Öğretmenlerin'}[g.tur]||'Mesaj atılacaklar';
+  const cat=g.cat,dur=g.tur=='bayram'&&g.gun>0?(g.gun==1?' · bugün arefe':' · arefe '+gun(add(g.d,-1))):'';
+  const araS=k=>kutlu(k,g.key)?`<div class="mini ok">${av(k)}<div class="mid nm">${esc(k.name)}</div><span class="ok-t">✓ Arandı</span></div>`
+    :`<div class="mini">${av(k)}<div class="mid nm">${esc(k.name)}</div>${k.phone?`<a class="btn ghost" href="tel:${esc(k.phone.replace(/\s/g,''))}">Ara</a>`:''}<button class="btn" data-bara="${k.id}" data-key="${g.key}">Aradım</button></div>`;
+  const mesS=k=>kutlu(k,g.key)?`<div class="mini ok">${av(k)}<div class="mid nm">${esc(k.name)}</div><span class="ok-t">✓ Gönderildi</span></div>`
+    :`<div class="mini">${av(k)}<div class="mid nm">${esc(k.name)}</div><button class="btn ghost" data-kuyruk="${g.key}" data-ilk="${k.id}">Mesaj</button></div>`;
+  const kalanA=l.ara.filter(k=>!kutlu(k,g.key)).length,kalanM=l.mesaj.filter(k=>!kutlu(k,g.key)).length;
+  const kitap=g.din=='hristiyan'?'incil':g.din=='yahudi'?'tevrat':(g.din=='islam'||['anneler','babalar'].includes(g.tur))?'kuran':'';
+  let h=`<div class="fest"><h3>${esc(g.ad)} · ${esc(ne)}</h3><div class="sub">${esc(gun(g.d))}${g.sure>1?' – '+esc(gun(add(g.d,g.sure-1))):''}${dur}</div>`;
+  if(kitap)h+=`<div class="acts" style="margin-top:10px"><button class="btn line" data-dini="${kitap}" data-etiket="${etiketOf(g)}" data-gun="${esc(g.ad)}">${kitap=='kuran'?'Ayet veya hadis gönder':kitap=='incil'?'İncil\'den ayet gönder':'Tevrat\'tan ayet gönder'}</button></div>`;
+  if(l.ara.length)h+=`<h4>${bas}<span>${l.ara.length-kalanA}/${l.ara.length}</span></h4>${l.ara.map(araS).join('')}`;
+  if(l.mesaj.length)h+=`<h4>${mbas}<span>${l.mesaj.length-kalanM}/${l.mesaj.length}</span></h4>${l.mesaj.map(mesS).join('')}
+    ${kalanM?`<div class="acts"><button class="btn or" data-kuyruk="${g.key}">${kalanM} kişiye sırayla mesaj hazırla</button></div>`:''}`;
+  if(!l.ara.length&&!l.mesaj.length)h+=`<p class="hint">Listede kimse yok. Kişilerin ayarlarından "Bayram ve kandillerde" seçeneğini düzenleyebilirsin.</p><div class="acts"><button class="btn ghost" data-msg="" data-cat="${cat}">Mesaj şablonlarına bak</button></div>`;
+  return h+'</div>';
 }
 function tanitim(){
   const av_=(x,y,c,t,d)=>`<g class="a-pop" style="animation-delay:${d}s"><circle cx="${x}" cy="${y}" r="17" fill="${c}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Outfit,sans-serif">${t}</text></g>`;
@@ -389,17 +658,18 @@ function gunAc(i){
   ${c.length?`<h2>Arama sırası</h2><div class="list">${c.map(aramaSatiri).join('')}</div>`:''}
   <div class="acts"><button class="btn line" data-close>Kapat</button></div>`);
 }
-let KF=null,KSAY=60;
+let KF=null,KSAY=60,CF='';
 function kisiler(){
   const q=$('q').value.trim().toLocaleLowerCase('tr');
   const hat=K.filter(k=>k.every),yok=K.length-hat.length;
   if(!KF)KF=hat.length&&yok?'hatir':'hepsi';
   $('kcount').textContent=K.length+' kişi';
+  $('kcem').innerHTML=`<button class="chip" data-cf="" aria-pressed="${!CF}">Tüm çemberler</button>`+CEMBER.map(([c,ad])=>`<button class="chip" data-cf="${c}" aria-pressed="${CF==c}">${ad} · ${K.filter(k=>k.every&&cemberi(k)==c).length}</button>`).join('');
   $('kfil').innerHTML=[['hatir','Düzenli aradıklarım',hat.length],['hepsi','Hepsi',K.length],['yok','Sadece özel günler',yok]].filter(x=>x[0]=='hepsi'||x[2]).map(([v,t,n])=>`<button class="chip" data-kf="${v}" aria-pressed="${KF==v}">${t} · ${n}</button>`).join('')+(K.length>1?'<button class="chip" data-toplu>Kimleri arayayım?</button>':'');
   // Uyarı: çok kişiye hatırlatma kurulu ve hiç aranmamışlarsa günlük liste taşar
   const yigin=hat.filter(k=>!(k.hist&&k.hist.length)).length;
   $('kuyari').innerHTML=yigin>40?`<div class="ev" style="margin:0 0 10px;background:var(--sun);border:0;color:#2a1a00;flex-direction:column;align-items:stretch"><div class="mid"><div class="nm">${hat.length} kişiye arama hatırlatması kurulu</div><div class="sub" style="color:#4a3500">Bu yüzden her birkaç günde onlarca kişi "aranacak" listesine düşüyor. Düzenli aramak istediklerini seç; diğerleri için sadece doğum günü ve yıldönümü hatırlatılsın.</div></div><button class="btn" data-toplu>Kimleri arayayım?</button></div>`:'';
-  let l=K.filter(k=>k.name.toLocaleLowerCase('tr').includes(q)&&(KF=='hepsi'||(KF=='hatir'?k.every:!k.every)));
+  let l=K.filter(k=>k.name.toLocaleLowerCase('tr').includes(q)&&(KF=='hepsi'||(KF=='hatir'?k.every:!k.every))&&(!CF||cemberi(k)==CF));
   l=KF=='hatir'?l.map(k=>[k,durum(k).kalan]).sort((a,b)=>a[1]-b[1]||a[0].name.localeCompare(b[0].name,'tr')).map(x=>x[0]):l.sort((a,b)=>a.name.localeCompare(b.name,'tr'));
   $('klist').innerHTML=l.length?l.slice(0,KSAY).map(aramaSatiri).join('')+(l.length>KSAY?`<button class="btn line" data-dahafazla style="width:100%">Daha fazla göster (${l.length-KSAY} kişi daha)</button>`:''):(K.length?'<div class="empty">Bu listede kimse yok.</div>':'<div class="empty">Henüz kişi yok. Sağ alttaki + ile ekleyebilirsin.</div>');
 }
@@ -432,7 +702,7 @@ function topluKaydet(){
 }
 
 /* ---------- Mesaj şablonları ---------- */
-const KAT=[['dogum','Doğum günü'],['yildonum','Evlilik yıldönümü'],['halhatir','Hal hatır'],['bayram','Bayram'],['yeniyil','Yeni yıl'],['gecmis','Geçmiş olsun'],['tebrik','Tebrik'],['taziye','Başsağlığı']];
+const KAT=[['dogum','Doğum günü'],['yildonum','Evlilik yıldönümü'],['halhatir','Hal hatır'],['bayram','Bayram'],['kandil','Kandil'],['ramazan','Ramazan'],['hicri','Hicri yılbaşı'],['asure','Aşure'],['milli','Millî bayram'],['anma','Anma günü'],['anneler','Anneler Günü'],['babalar','Babalar Günü'],['ogretmen','Öğretmenler Günü'],['hristiyan','Noel / Paskalya'],['yahudi','Yahudi bayramları'],['yeniyil','Yeni yıl'],['gecmis','Geçmiş olsun'],['tebrik','Tebrik'],['taziye','Başsağlığı']];
 const TON=[['samimi','Samimi'],['resmi','Resmi'],['esprili','Esprili']];
 const KISA={dogum:'Doğum günü',yildonum:'Yıldönümü',halhatir:'Hal hatır',bayram:'Bayram',yeniyil:'Yeni yıl',gecmis:'Geçmiş olsun',tebrik:'Tebrik',taziye:'Başsağlığı'};
 const TINT={dogum:'light-dark(#ffe6db,#3a2219)',yildonum:'light-dark(#fff2cf,#3a3117)',halhatir:'light-dark(#ddf2ef,#16302d)',bayram:'light-dark(#e4e8ff,#1f2340)',yeniyil:'light-dark(#ece2ff,#271d3b)',gecmis:'light-dark(#ffe1e5,#3a1c20)',tebrik:'light-dark(#fff0c7,#3a3014)',taziye:'light-dark(#e9eef0,#24292d)'};
@@ -446,6 +716,20 @@ yeniyil:`<svg viewBox="0 0 64 64" aria-hidden="true"><g class="a-fw" style="tran
 gecmis:`<svg viewBox="0 0 64 64" aria-hidden="true"><g class="a-bt"><path d="${'M32 54s-19-11.5-19-25a10.5 10.5 0 0 1 19-6.2A10.5 10.5 0 0 1 51 29c0 13.5-19 25-19 25z'}" fill="#f2546b"/><rect x="29" y="25" width="6" height="18" rx="2" fill="#fff"/><rect x="23" y="31" width="18" height="6" rx="2" fill="#fff"/></g></svg>`,
 tebrik:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect class="a-cf" x="10" y="8" width="4" height="7" rx="1" fill="#f06292"/><rect class="a-cf" style="animation-delay:.7s" x="50" y="6" width="4" height="7" rx="1" fill="#4fc3f7"/><rect class="a-cf" style="animation-delay:1.3s" x="30" y="2" width="4" height="7" rx="1" fill="#81c784"/><rect class="a-cf" style="animation-delay:1.8s" x="42" y="4" width="3" height="6" rx="1" fill="#ff8a65"/><path d="M20 14h24v10a12 12 0 0 1-24 0z" fill="#ffc21a"/><path d="M20 17h-6a6 6 0 0 0 6 8M44 17h6a6 6 0 0 1-6 8" fill="none" stroke="#ffc21a" stroke-width="3"/><rect x="29" y="36" width="6" height="8" fill="#e0a800"/><rect x="22" y="44" width="20" height="6" rx="2" fill="#b07d00"/></svg>`,
 taziye:`<svg viewBox="0 0 64 64" aria-hidden="true"><g class="a-ty"><path d="M32 56V30" stroke="#6f9a72" stroke-width="3" stroke-linecap="round"/><path d="M32 44c-6-1-10-5-11-10 6 0 10 4 11 10z" fill="#8fb894"/><path d="M32 30c-7 0-11-6-11-14 3 2 6 2 8 0 1 2 2 3 3 3s2-1 3-3c2 2 5 2 8 0 0 8-4 14-11 14z" fill="#b8a9d9"/></g></svg>`};
+Object.assign(KISA,{kandil:'Kandil',ramazan:'Ramazan',hicri:'Hicri yıl',asure:'Aşure',milli:'Millî bayram',anma:'Anma günü',anneler:'Anneler G.',babalar:'Babalar G.',ogretmen:'Öğretmenler G.',hristiyan:'Noel·Paskalya',yahudi:'Yahudi bay.'});
+Object.assign(TINT,{kandil:'light-dark(#fff1d6,#3a2d14)',ramazan:'light-dark(#e3f1ea,#17302a)',hicri:'light-dark(#e6ecf7,#1b2333)',asure:'light-dark(#f6e8dc,#33261c)',milli:'light-dark(#ffe0e0,#3a1a1a)',anma:'light-dark(#e9eef0,#24292d)',anneler:'light-dark(#ffe3ef,#3a1c2a)',babalar:'light-dark(#e2ecf8,#1a2535)',ogretmen:'light-dark(#e8f3dc,#22301a)',hristiyan:'light-dark(#e1f2e5,#183021)',yahudi:'light-dark(#e3eafb,#1a2340)'});
+Object.assign(ANIM,{
+kandil:`<svg viewBox="0 0 64 64" aria-hidden="true"><path class="a-fl" d="M32 12c4 6 6 9 6 13a6 6 0 0 1-12 0c0-4 2-7 6-13z" fill="#ffb300"/><path d="M14 40h36c0 7-8 12-18 12s-18-5-18-12z" fill="#c9822f"/><path d="M50 42c5 0 7-3 7-6" fill="none" stroke="#c9822f" stroke-width="3.5" stroke-linecap="round"/><rect x="29" y="31" width="6" height="9" rx="2" fill="#7a4a1c"/><rect x="24" y="52" width="16" height="4" rx="2" fill="#a46a2a"/></svg>`,
+ramazan:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M40 8a18 18 0 1 0 14 29A14 14 0 1 1 40 8z" fill="#2f9c78"/><g class="a-sw" style="transform-origin:20px 14px"><path d="M20 14v8" stroke="#8a6a2e" stroke-width="2"/><rect x="13" y="22" width="14" height="20" rx="4" fill="#ffc94d"/><path d="M13 30h14" stroke="#e09b1a" stroke-width="2"/></g></svg>`,
+hicri:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M30 10a22 22 0 1 0 22 30A17 17 0 1 1 30 10z" fill="#3b6bd6"/><path class="a-tw" d="M46 18l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#ffcf4d"/></svg>`,
+asure:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 32h44c0 12-10 20-22 20S10 44 10 32z" fill="#c26b3a"/><ellipse cx="32" cy="32" rx="22" ry="5" fill="#f3d9b5"/><circle cx="24" cy="31" r="2" fill="#b23a48"/><circle cx="34" cy="30" r="2" fill="#7a4a1c"/><circle cx="40" cy="33" r="2" fill="#b23a48"/><path class="a-wv" d="M26 22c-2-3 2-5 0-8M38 22c-2-3 2-5 0-8" fill="none" stroke="#c9b8a6" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+milli:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 8v50" stroke="#8a8a8a" stroke-width="3" stroke-linecap="round"/><path class="a-sw" style="transform-origin:14px 12px" d="M15 10h38v28H15z" fill="#e30a17"/><circle cx="31" cy="24" r="8" fill="#fff"/><circle cx="33.5" cy="24" r="6.4" fill="#e30a17"/><path d="M41 24l-4.6 1.5 2.8-3.9v4.8l-2.8-3.9z" fill="#fff"/></svg>`,
+anma:`<svg viewBox="0 0 64 64" aria-hidden="true"><g class="a-ty"><path d="M32 58V28" stroke="#5e7a64" stroke-width="3" stroke-linecap="round"/><path d="M32 46c-5-1-9-4-10-9 5 0 9 4 10 9z" fill="#7fa486"/><circle cx="32" cy="22" r="9" fill="#d9363e"/><circle cx="32" cy="22" r="3.2" fill="#2b2b2b"/></g></svg>`,
+anneler:`<svg viewBox="0 0 64 64" aria-hidden="true"><path class="a-bt" d="${KALP}" fill="#f06292"/><path d="M32 30v14" stroke="#4c9a5a" stroke-width="2.5"/><circle cx="32" cy="26" r="5" fill="#fff59d"/><circle cx="27" cy="26" r="3" fill="#fff"/><circle cx="37" cy="26" r="3" fill="#fff"/><circle cx="32" cy="21" r="3" fill="#fff"/><circle cx="32" cy="31" r="3" fill="#fff"/></svg>`,
+babalar:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 10h20l-4 8h-12z" fill="#e2e8f0"/><path class="a-sw" style="transform-origin:32px 18px" d="M28 18h8l4 26-8 10-8-10z" fill="#3b5bdb"/><path d="M27 30l10-4M26 38l12-4" stroke="#91a7ff" stroke-width="2"/></svg>`,
+ogretmen:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 46l22-6 22 6v6l-22-6-22 6z" fill="#3a7d44"/><path d="M32 40V14" stroke="#2c5e33" stroke-width="2"/><g class="a-bt" style="transform-origin:32px 26px"><path d="M32 16c-8-4-14 2-13 10s7 12 13 9c6 3 12-1 13-9s-5-14-13-10z" fill="#e53935"/><path d="M32 16c0-3 2-5 5-6" stroke="#5d4037" stroke-width="2" fill="none"/></g></svg>`,
+hristiyan:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8l14 20h-6l10 14h-7l9 12H12l9-12h-7l10-14h-6z" fill="#2e7d4f"/><rect x="28" y="54" width="8" height="6" fill="#7a4a1c"/><path class="a-tw" d="M32 4l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#ffcf4d"/><circle class="a-tw" style="animation-delay:.5s" cx="26" cy="36" r="2" fill="#e53935"/><circle class="a-tw" style="animation-delay:1s" cx="38" cy="46" r="2" fill="#ffcf4d"/></svg>`,
+yahudi:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 22v30M14 52h36M20 22c0 12 5 18 12 18s12-6 12-18M26 22c0 8 2 12 6 12s6-4 6-12" fill="none" stroke="#c8a23a" stroke-width="3" stroke-linecap="round"/>${[20,26,32,38,44].map((x,i)=>`<path class="a-fl" style="animation-delay:${i*.2}s" d="M${x} 13c2 3 3 4 3 6a3 3 0 0 1-6 0c0-2 1-3 3-6z" fill="#ffb300"/>`).join('')}</svg>`});
 const YEDEK={samimi:'Canım',resmi:'Değerli büyüğüm',esprili:'Dostum'};
 const S={
 dogum:{samimi:['{ad}, doğum günün kutlu olsun! Yeni yaşın sağlıkla, huzurla ve bol kahkahayla geçsin. İyi ki varsın, iyi ki doğdun! 🎂','{ad}, bugün senin günün! Dilediğin her şey bu yıl bir bir gerçekleşsin. Seni çok seviyorum, nice mutlu yıllara!','{ad}, hayatımda olduğun için ne kadar şanslı olduğumu bugün bir kez daha düşündüm. İyi ki doğdun, nice yaşlara! 🎉'],
@@ -470,26 +754,201 @@ tebrik:{samimi:['{ad}, tebrikler! Bunu ne kadar hak ettiğini biliyorum, seninle
  resmi:['{ad}, bu başarınızı içtenlikle tebrik eder, başarılarınızın devamını dilerim.'],
  esprili:['{ad}, tebrikler! Artık ünlü oldun, imza için sıraya giriyorum 😄']},
 taziye:{samimi:['{ad}, başın sağ olsun. Acını yürekten paylaşıyorum. Ne zaman ihtiyacın olursa yanındayım.','{ad}, çok üzgünüm. Allah rahmet eylesin, size sabır versin. Seni düşünüyorum.'],
- resmi:['{ad}, acı kaybınızı derin bir üzüntüyle öğrendim. Merhuma Allah\'tan rahmet, ailenize başsağlığı ve sabır dilerim.']}
+ resmi:['{ad}, acı kaybınızı derin bir üzüntüyle öğrendim. Merhuma Allah\'tan rahmet, ailenize başsağlığı ve sabır dilerim.']},
+kandil:{samimi:['{ad}, kandilin mübarek olsun! Bu güzel gecede dualarımız kabul olsun, gönlün hep huzurla dolsun.','{ad}, mübarek kandil gecende tüm dualarının kabulünü dilerim. Sağlıkla, huzurla nice kandillere.','{ad}, kandilin hayırlara vesile olsun. Bu gece seni ve aileni dualarımda andım.'],
+ resmi:['{ad}, kandilinizi tebrik eder, bu mübarek gecenin size ve ailenize huzur ve bereket getirmesini dilerim.','{ad}, mübarek kandil gecenizin hayırlara vesile olmasını, dualarınızın kabulünü dilerim.']},
+anneler:{samimi:['{ad}, Anneler Günün kutlu olsun! Bana verdiğin her şey için sana ne kadar teşekkür etsem az. Seni çok seviyorum, ellerinden öperim. 💐','{ad}, iyi ki annemsin! Sevgin, sabrın ve duaların her zaman benimle. Anneler Günün kutlu olsun.'],
+ resmi:['{ad}, Anneler Gününüzü en içten sevgi ve saygılarımla kutlarım. Sağlıklı ve mutlu nice yıllar dilerim.'],
+ esprili:['{ad}, dünyanın en iyi annesi ödülü yine sana gitti, rakipler kahroldu! Anneler Günün kutlu olsun 😄💐']},
+babalar:{samimi:['{ad}, Babalar Günün kutlu olsun! Bana öğrettiğin her şey için, hep arkamda durduğun için teşekkür ederim. Ellerinden öperim.','{ad}, iyi ki babamsın! Sağlıkla, huzurla nice Babalar Günü birlikte geçirelim.'],
+ resmi:['{ad}, Babalar Gününüzü saygı ve sevgiyle kutlar, sağlıklı ve mutlu nice yıllar dilerim.'],
+ esprili:['{ad}, kumandanın gerçek sahibi, Babalar Günün kutlu olsun! Bugün kumanda tamamen senin 😄']},
+ramazan:{samimi:['{ad}, hayırlı Ramazanlar! Bu mübarek ay sana ve ailene sağlık, huzur ve bereket getirsin.','{ad}, Ramazan-ı Şerif\'in hayırlı olsun. Oruçlarının ve dualarının kabulünü dilerim.'],
+ resmi:['{ad}, Ramazan-ı Şerif\'inizi tebrik eder, oruç ve ibadetlerinizin kabulünü dilerim.']},
+hicri:{samimi:['{ad}, hicri yeni yılın hayırlı olsun! Yeni yıl sana huzur ve bereket getirsin.'],
+ resmi:['{ad}, hicri yeni yılınızı tebrik eder, hayırlara vesile olmasını dilerim.']},
+asure:{samimi:['{ad}, Aşure Günün mübarek olsun! Kazanın kaynasın, sofran bereketli, gönlün hep dolu olsun.','{ad}, bugün Aşure Günü; paylaştıkça çoğalan bereket evinden hiç eksik olmasın.'],
+ resmi:['{ad}, Aşure Gününüzü tebrik eder, sağlık ve bereket dilerim.']},
+milli:{samimi:['{ad}, {gun} kutlu olsun!','{ad}, {gun} kutlu olsun! Nice güzel yıllara, hep birlikte.'],
+ resmi:['{ad}, {gun} kutlu olsun. Saygılarımla.']},
+anma:{samimi:['{ad}, bugün {gun}. Saygı, rahmet ve minnetle anıyoruz.'],
+ resmi:['{ad}, {gun} vesilesiyle saygı, rahmet ve minnetle anıyorum.']},
+hristiyan:{samimi:['{ad}, {gun} kutlu olsun! Sevdiklerinle birlikte huzurlu, sağlıklı ve neşeli bir bayram geçirmeni dilerim.','{ad}, {gun} kutlu olsun! Sofran bereketli, evin hep sevgiyle dolu olsun.'],
+ resmi:['{ad}, {gun} kutlu olsun. Size ve ailenize sağlık, huzur ve mutluluk dilerim.']},
+yahudi:{samimi:['{ad}, {gun} kutlu olsun! Sevdiklerinle huzurlu ve mutlu bir bayram geçirmeni dilerim.','{ad}, {gun} kutlu olsun! Evine bereket, gönlüne huzur dolsun.'],
+ resmi:['{ad}, {gun} kutlu olsun. Size ve ailenize sağlık ve huzur dilerim.']},
+ogretmen:{samimi:['{ad}, Öğretmenler Gününüz kutlu olsun! Bana kattıklarınızı hiç unutmadım, emeğiniz için çok teşekkür ederim.','{ad}, bugün sizi anmadan geçemedim. Öğretmenler Gününüz kutlu olsun, iyi ki yolum sizinle kesişti.'],
+ resmi:['{ad}, Öğretmenler Gününüzü saygıyla kutlar, emekleriniz için minnetimi sunarım. Sağlıklı ve mutlu nice yıllar dilerim.']}
 };
-const M={cid:'',cat:'dogum',tone:'samimi',i:0};
+
+/* ---------- Kişiye özel mesaj: kişinin bilgilerine göre şablonu zenginleştirir ---------- */
+const BUYUK=/anne|baba|teyze|amca|dayı|hala|dede|nene|nine|enişte|yenge|büyük|hocam/;
+const buyukMu=k=>!!k&&(BUYUK.test(((k.hitap||'')+' '+k.name).toLocaleLowerCase('tr'))||k.rel=='Öğretmen');
+const sec=(l,n)=>l[n%l.length];
+const Bas=s=>s?s.charAt(0).toLocaleUpperCase('tr')+s.slice(1):s;
+function ozellestir(metin,k,cat,tone,n){
+  if(!k)return metin;
+  const ek=[],on=[];const s=durum(k),uzun=k.every&&s.son&&s.gecen>k.every*1.5&&s.gecen>=14;
+  if(cat=='dogum'){const b=sonraki(k.bday);if(b&&b.gun<=7&&b.yil>0&&b.yil<120){const y=b.yil;
+    if(y%10==0||y==18||y==25||y==75)ek.push(sec({samimi:[`${y} yaş sana çok yakışacak, en güzel yılların önünde!`,`${y} yaşına girmek her babayiğidin harcı değil, gurur duydum seninle!`],resmi:[`${y}. yaşınızın size en güzel yıllarınızı getirmesini dilerim.`],esprili:[`${y} oldun ha? Hiç göstermiyorsun, yemin ederim 😄`,`${y} yaş! Artık resmen efsane kategorisindesin 😄`]}[tone]||[],n));}}
+  if(cat=='yildonum'){const a=sonraki(k.anniv);if(a&&a.gun<=7&&a.yil>0){const y=a.yil,ad=y==25?'gümüş':y==50?'altın':y==60?'elmas':y==40?'yakut':y==10?'':'';
+    ek.push(sec({samimi:[`${y}. yılınız${ad?', yani '+ad+' yıldönümünüz,':''} nice mutlu yıllara açılsın!`,`Tam ${y} yıl! Birbirinize olan sevginiz hep böyle kalsın.`],resmi:[`${y}. yılınızı${ad?' ('+ad+' yıldönümü)':''} içtenlikle kutlarım.`],esprili:[`${y} yıldır aynı kumandayı paylaşıyorsunuz, bu bir rekor 😄`]}[tone]||[],n));}}
+  if(uzun&&!['taziye','gecmis','kandil','anma','milli'].includes(cat))on.push(sec({samimi:['Epeydir sesini duyamadım, kusura bakma.','Uzun zamandır arayamadım, gönlün kalmasın.'],resmi:['Uzun süredir arayamadığım için kusuruma bakmayın.'],esprili:['Biliyorum, uzun zamandır ortalarda yoktum, affet 😅']}[tone]||[],n));
+  if(k.konu&&!['taziye','gecmis','anma','kandil'].includes(cat))ek.push(sec({samimi:[`${Bas(k.konu)} nasıl, anlat bakalım!`,`Bu arada ${k.konu} ne durumda, çok merak ediyorum.`],resmi:[`${Bas(k.konu)} nasıl gidiyor, merak ediyorum.`],esprili:[`${Bas(k.konu)} ne âlemde, rapor bekliyorum 😄`]}[tone]||[],n));
+  // Kapanış en sona: şablondaki "ellerinden öperim" yalnızca büyüklere kalır
+  const opu=/\s*Ellerinden öperim\.?/i.test(metin);metin=metin.replace(/\s*Ellerinden öperim\.?/i,'');
+  if(!['taziye','anma'].includes(cat)&&!/saygılarımla/i.test(metin)){
+    if(buyukMu(k)&&k.rel!='İş'&&!(cat=='ogretmen'))ek.push(k.rel=='Öğretmen'?'Saygılarımla.':tone=='resmi'?'Saygılarımla, ellerinizden öperim.':'Ellerinden öperim.');
+    else if(['Kardeş','Arkadaş'].includes(k.rel)&&tone=='samimi'&&['halhatir','bayram','yeniyil'].includes(cat))ek.push(sec(['Kendine iyi bak, görüşmek üzere.','Sesini duymak için sabırsızlanıyorum.'],n));
+  }else if(opu&&buyukMu(k))ek.push('Ellerinden öperim.');
+  const imza=ls0('hatirsor-imza');
+  return [...on,metin,...ek].join(' ')+(imza?'\n'+imza:'');
+}
+// Belirli günler için kendi geleneğine uygun özel şablonlar
+const OZEL={'Yom Kipur':['{ad}, Gmar hatima tova! Yom Kipur\'da dualarının kabul olmasını, yeni yılının huzurla mühürlenmesini dilerim.'],
+ 'Roş Aşana':['{ad}, Şana tova! Bal kadar tatlı, sağlıklı ve mutlu bir yıl dilerim. 🍎🍯'],
+ 'Hanuka':['{ad}, Hanuka sameah! Işıklar bayramın kutlu olsun, evin hep aydınlık olsun. 🕎'],
+ 'Pesah':['{ad}, Pesah sameah! Hamursuz Bayramın kutlu olsun, sofran bereketli olsun.'],
+ 'Noel':['{ad}, Mutlu Noeller! Evine huzur, sofrana bereket, kalbine sevgi dolsun. 🎄','{ad}, Noel\'in kutlu olsun! Sevdiklerinle sıcacık bir bayram geçirmeni dilerim.'],
+ 'Paskalya':['{ad}, Paskalya Bayramın kutlu olsun! Sevdiklerinle birlikte huzurlu ve neşeli bir bayram dilerim.','{ad}, Hristos anesti! Paskalya Bayramın kutlu olsun.']};
+const gunAdiBul=cat=>{if(M.gunAd)return M.gunAd;const g=ozelGunler().find(x=>x.cat==cat);return g?g.ad:({milli:'Cumhuriyet Bayramı',anma:'anma günü',hristiyan:'Noel',yahudi:'Hanuka'})[cat]||''};
+const M={cid:'',cat:'dogum',tone:'samimi',i:0,elle:false,kuyruk:null,gunAd:''};
 function mesaj(yaz=true){
-  const set=S[M.cat];if(!set[M.tone])M.tone='samimi';
+  $('mmod').innerHTML=[['sablon','Mesaj şablonları'],['dini','Dini mesaj yolla']].map(([v,t])=>`<button data-mmod="${v}" aria-pressed="${D.mod==v}">${t}</button>`).join('');
+  const dini=D.mod=='dini';$('msablon').hidden=dini;$('dini').hidden=!dini;$('maibox').hidden=dini;
+  $('mto').innerHTML='<option value="">Kişi seçmeden yaz</option>'+[...K].sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(k=>`<option value="${k.id}" ${k.id==M.cid?'selected':''}>${esc(k.name)}</option>`).join('');
+  if(dini){kuyrukCiz();$('mhint').textContent='Ayet ya da hadisi seçip WhatsApp\'ta gönderebilirsin. Metni dilediğin gibi düzenleyebilirsin.';return diniCiz();}
+  const set=S[M.cat];if(!set[M.tone])M.tone=set.samimi?'samimi':'resmi';
   $('mcat').innerHTML=KAT.map(([v,t])=>`<button class="kt" data-cat="${v}" aria-pressed="${v==M.cat}" aria-label="${t}" style="--tb:${TINT[v]}">${ANIM[v]}<span>${KISA[v]}</span></button>`).join('');
   $('mtone').innerHTML=TON.map(([v,t])=>`<button data-tone="${v}" aria-pressed="${v==M.tone}" ${set[v]?'':'disabled title="Bu konuya uygun değil"'}>${t}</button>`).join('');
-  $('mto').innerHTML='<option value="">Kişi seçmeden yaz</option>'+[...K].sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(k=>`<option value="${k.id}" ${k.id==M.cid?'selected':''}>${esc(k.name)}</option>`).join('');
-  const k=byId(M.cid),l=set[M.tone],ad=k?(k.hitap||k.name):YEDEK[M.tone];
-  if(yaz)$('mtext').value=l[M.i%l.length].replace('{ad}',ad);
-  $('mnext').disabled=l.length<2;
-  $('mhint').textContent=M.cat=='taziye'?'Başsağlığında esprili ton önerilmez, o yüzden kapalı.':'Metni dilediğin gibi düzenleyebilirsin; şablon yalnızca başlangıç.';
-  wa();
+  const k=byId(M.cid),ad=k?(k.hitap||k.name):YEDEK[M.tone],gAd=gunAdiBul(M.cat);
+  const oz=Object.keys(OZEL).find(x=>['yahudi','hristiyan'].includes(M.cat)&&gAd.includes(x)),l=oz&&M.tone!='resmi'?OZEL[oz]:set[M.tone];
+  if(yaz)$('mtext').value=ozellestir(l[M.i%l.length].replace('{ad}',ad).replace('{gun}',gAd),k,M.cat,M.tone,M.i+(k?k.id:0));
+  $('mnext').disabled=false;
+  $('mhint').textContent=M.cat=='taziye'?'Başsağlığında esprili ton önerilmez, o yüzden kapalı.':k?'Mesaj '+k.name+' için kişiselleştirildi (yaş, yıl, son görüşme, "değin" konusu). Dilediğin gibi düzenleyebilirsin.':'Kişi seçersen mesaj ona göre kişiselleştirilir. Metni dilediğin gibi düzenleyebilirsin.';
+  kuyrukCiz();wa();ai();
 }
 function wa(){
   const k=byId(M.cid),tel=k&&k.phone?k.phone.replace(/\D/g,'').replace(/^0/,'90'):'';
   $('mwa').href='https://wa.me/'+tel+'?text='+encodeURIComponent($('mtext').value);
   $('msms').href='sms:'+(k&&k.phone?k.phone.replace(/[^\d+]/g,''):'')+'?&body='+encodeURIComponent($('mtext').value);
 }
-function mesajaGit(cid,cat){M.cid=cid||'';M.cat=cat||'halhatir';M.i=0;sekme('mesaj');}
+// Claude / ChatGPT için hazır istek
+function ai(){
+  const k=byId(M.cid),kat=(KAT.find(x=>x[0]==M.cat)||[0,''])[1],ton=(TON.find(x=>x[0]==M.tone)||[0,''])[1];
+  const p=[`WhatsApp'tan göndereceğim Türkçe bir "${kat}" mesajı yazar mısın?`];
+  if(k){p.push(`Kime: ${k.hitap||k.name}${k.rel?' ('+k.rel.toLocaleLowerCase('tr')+')':''}.`);
+    const b=sonraki(k.bday),a=sonraki(k.anniv),s=durum(k);
+    if(M.cat=='dogum'&&b&&b.yil>0&&b.yil<120)p.push(`${b.yil} yaşına giriyor.`);
+    if(M.cat=='yildonum'&&a&&a.yil>0)p.push(`${a.yil}. evlilik yıldönümleri.`);
+    if(s.son)p.push(`En son ${s.gecen} gün önce konuştuk.`);
+    if(k.konu)p.push(`Mesajda şuna değin: ${k.konu}.`);
+    if(k.notlar)p.push(`Onun hakkında bildiklerim: ${k.notlar}.`);}
+  p.push(`Ton: ${ton.toLocaleLowerCase('tr')}. 3 farklı seçenek ver; her biri en fazla 3 cümle olsun, doğal ve içten olsun, klişelerden kaçın.`);
+  const q=encodeURIComponent(p.join(' '));
+  $('maiC').href='https://claude.ai/new?q='+q;$('maiG').href='https://chatgpt.com/?q='+q;
+}
+function mesajaGit(cid,cat,kuyruk,gunAd){
+  M.cid=cid||'';M.cat=cat||'halhatir';M.i=0;M.kuyruk=kuyruk||null;M.gunAd=gunAd||'';D.mod='sablon';
+  const k=byId(M.cid);if(k&&!M.elle)M.tone=['İş','Öğretmen'].includes(k.rel)?'resmi':'samimi';
+  sekme('mesaj');
+}
+// Bayram/kandil: listedeki kişilere sırayla mesaj
+function kuyrukBaslat(key,ilk){
+  const g=ozelGunler().find(x=>x.key==key);if(!g)return;
+  const ids=gunListesi(g).mesaj.filter(k=>!kutlu(k,key)).map(k=>k.id);
+  if(ilk&&!ids.includes(+ilk))ids.unshift(+ilk);if(!ids.length)return bildir('Herkese gönderilmiş');
+  if(ilk){ids.splice(ids.indexOf(+ilk),1);ids.unshift(+ilk);}
+  mesajaGit(ids[0],g.cat,{key,ad:g.ad,ids,i:0},g.ad);
+}
+function kuyrukCiz(){
+  const q=M.kuyruk;if(!q){$('mqueue').innerHTML='';return;}
+  const son=q.i>=q.ids.length-1;
+  $('mqueue').innerHTML=`<div class="queue"><div class="mid"><b>${esc(q.ad)}</b> · ${q.i+1}/${q.ids.length}<br>WhatsApp'ta gönderince sıradakine geç.</div><button class="btn" data-qnext>${son?'Bitir':'Sıradaki'}</button></div>`;
+}
+function kuyrukIleri(){
+  const q=M.kuyruk;if(!q)return;
+  if(q.i>=q.ids.length-1){M.kuyruk=null;bildir(q.ad+' mesajları tamam');return sekme('bugun');}
+  q.i++;M.cid=q.ids[q.i];M.i=0;const k=byId(M.cid);if(k&&!M.elle)M.tone=['İş','Öğretmen'].includes(k.rel)?'resmi':'samimi';mesaj();scrollTo(0,0);
+}
+
+/* ---------- Dini mesaj: Kur'an, hadis, Tevrat, İncil ---------- */
+const KITAPLAR=[
+  ['kuran',"Kur'an-ı Kerim",'Arapça + Elmalılı meali'],
+  ['hadis','Hadis-i Şerif','Buhârî ve Müslim'],
+  ['tevrat','Tevrat · Tanah','Zebur (Mezmurlar) dahil'],
+  ['incil','İncil','Yeni Ahit']];
+// Kitap kapakları (uygulamaya özel çizimler)
+const KAPAK={
+ kuran:`<svg viewBox="0 0 120 150" aria-hidden="true"><rect x="10" y="6" width="100" height="138" rx="8" fill="#0f5c45"/><rect x="18" y="14" width="84" height="122" rx="5" fill="none" stroke="#e6c36a" stroke-width="2.5"/><path d="M60 34l9 14 16 2-12 11 3 16-16-8-16 8 3-16-12-11 16-2z" fill="none" stroke="#e6c36a" stroke-width="2.5" stroke-linejoin="round"/><text x="60" y="112" text-anchor="middle" font-size="17" fill="#f3dc9a" font-family="serif">القرآن الكريم</text></svg>`,
+ hadis:`<svg viewBox="0 0 120 150" aria-hidden="true"><rect x="10" y="6" width="100" height="138" rx="8" fill="#7a3b16"/><rect x="18" y="14" width="84" height="122" rx="5" fill="none" stroke="#f0c987" stroke-width="2.5"/><path d="M40 40h40M40 52h40M40 64h28" stroke="#f0c987" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="86" r="9" fill="none" stroke="#f0c987" stroke-width="2.5"/><text x="60" y="122" text-anchor="middle" font-size="18" fill="#f6dcae" font-family="serif">الحديث</text></svg>`,
+ tevrat:`<svg viewBox="0 0 120 150" aria-hidden="true"><rect x="22" y="14" width="76" height="122" rx="4" fill="#efe3c4"/><rect x="10" y="8" width="16" height="134" rx="8" fill="#7b5a2e"/><rect x="94" y="8" width="16" height="134" rx="8" fill="#7b5a2e"/><path d="M60 46l14 24H46zM60 86L46 62h28z" fill="none" stroke="#1f4f8f" stroke-width="3" stroke-linejoin="round"/><text x="60" y="118" text-anchor="middle" font-size="20" fill="#1f4f8f" font-family="serif">תורה</text></svg>`,
+ incil:`<svg viewBox="0 0 120 150" aria-hidden="true"><rect x="10" y="6" width="100" height="138" rx="8" fill="#5a1f2b"/><rect x="18" y="14" width="84" height="122" rx="5" fill="none" stroke="#e8c27a" stroke-width="2.5"/><path d="M60 32v62M44 52h32" stroke="#e8c27a" stroke-width="6" stroke-linecap="round"/><text x="60" y="122" text-anchor="middle" font-size="15" fill="#f3d9a6" font-family="serif">ΕΥΑΓΓΕΛΙΟΝ</text></svg>`};
+// Paylaşmaya uygun seçilmiş ayetler: [sure, ayet, bitiş, etiketler]
+const KSEC=[[1,1,7,'genel kandil'],[2,152,0,'genel'],[2,153,0,'genel'],[2,183,0,'ramazan'],[2,185,0,'ramazan bayram'],[2,186,0,'kandil genel ramazan'],[2,201,0,'genel bayram'],[2,255,0,'genel kandil'],[2,286,0,'genel'],[3,8,0,'genel'],[3,92,0,'kurban ramazan'],[3,134,0,'genel'],[3,139,0,'genel'],[3,159,0,'genel'],[3,200,0,'genel'],[4,36,0,'sila anneler babalar'],[5,2,0,'genel'],[7,56,0,'genel'],[7,199,0,'genel'],[9,36,0,'asure hicri'],[10,58,0,'bayram'],[12,87,0,'genel'],[13,11,0,'hicri'],[13,28,0,'genel kandil'],[14,7,0,'bayram genel'],[14,40,41,'anneler babalar'],[16,90,0,'sila'],[16,97,0,'genel'],[16,128,0,'genel'],[17,1,0,'kandil'],[17,23,24,'anneler babalar'],[17,80,0,'hicri'],[20,114,0,'genel'],[21,107,0,'mevlid'],[22,37,0,'kurban'],[24,22,0,'sila'],[25,63,0,'genel'],[28,77,0,'genel'],[29,69,0,'genel'],[31,14,0,'anneler babalar'],[33,21,0,'mevlid'],[33,56,0,'mevlid kandil'],[37,107,0,'kurban'],[39,10,0,'genel'],[39,53,0,'kandil genel'],[40,60,0,'kandil genel'],[41,34,0,'sila genel'],[44,3,0,'kandil'],[46,15,0,'anneler babalar'],[49,10,0,'bayram sila'],[49,13,0,'genel'],[65,2,3,'genel'],[68,4,0,'mevlid'],[89,1,2,'kurban'],[93,11,0,'genel'],[94,5,6,'genel'],[97,1,5,'kadir'],[103,1,3,'genel hicri'],[108,1,3,'kurban'],[112,1,4,'genel']];
+const TSEC=[['NUM',6,24,26,'yahudi genel'],['PSA',23,1,4,'genel'],['PSA',121,1,2,'genel'],['PSA',121,7,8,'genel'],['PSA',133,1,0,'genel'],['PSA',118,24,0,'yahudi genel'],['PSA',27,1,0,'yahudi genel'],['PSA',46,1,0,'genel'],['PSA',103,2,0,'genel'],['PSA',136,1,0,'yahudi'],['PSA',90,12,0,'genel'],['PSA',30,5,0,'genel'],['PSA',34,18,0,'genel'],['PSA',37,4,0,'genel'],['PSA',139,14,0,'genel'],['PRO',3,5,6,'genel'],['PRO',17,17,0,'genel'],['PRO',15,1,0,'genel'],['PRO',16,3,0,'genel'],['PRO',11,25,0,'genel'],['PRO',18,24,0,'genel'],['ECC',3,1,0,'genel'],['ECC',4,9,10,'genel'],['LEV',19,18,0,'genel'],['DEU',6,4,5,'yahudi'],['DEU',31,6,0,'genel'],['GEN',28,15,0,'genel'],['ISA',40,31,0,'genel'],['ISA',41,10,0,'genel'],['ISA',43,2,0,'genel'],['JER',29,11,0,'genel'],['LAM',3,22,23,'genel'],['RUT',1,16,0,'genel'],['EXO',20,12,0,'anneler babalar'],['JOS',1,9,0,'genel'],['EXO',12,14,0,'yahudi']];
+const ISEC=[['MAT',5,9,0,'genel'],['MAT',5,14,0,'genel'],['MAT',6,34,0,'genel'],['MAT',7,7,0,'genel'],['MAT',7,12,0,'genel'],['MAT',11,28,0,'genel'],['MAT',22,37,39,'genel'],['LUK',6,31,0,'genel'],['LUK',6,36,0,'genel'],['LUK',2,10,11,'noel'],['LUK',2,14,0,'noel'],['MAT',1,23,0,'noel'],['MAT',28,6,0,'paskalya'],['JHN',11,25,0,'paskalya'],['JHN',3,16,0,'genel noel'],['JHN',13,34,0,'genel'],['JHN',14,27,0,'genel'],['JHN',15,12,13,'genel'],['ROM',12,12,0,'genel'],['ROM',12,15,0,'genel'],['ROM',8,28,0,'genel'],['ROM',15,13,0,'genel'],['1CO',13,4,7,'genel'],['1CO',13,13,0,'genel'],['1CO',16,14,0,'genel'],['GAL',6,2,0,'genel'],['EPH',4,32,0,'genel'],['PHP',4,6,7,'genel'],['PHP',4,13,0,'genel'],['COL',3,14,0,'genel'],['1TH',5,16,18,'genel'],['HEB',13,2,0,'genel'],['JAS',1,17,0,'genel'],['1PE',4,8,0,'genel'],['1JN',4,7,8,'genel'],['1JN',4,18,0,'genel'],['3JN',1,2,0,'genel']];
+const HETIKET=[['','Tümü'],['genel','Genel'],['sila','Akrabalık'],['kandil','Kandil'],['ramazan','Ramazan'],['kadir','Kadir'],['bayram','Bayram'],['kurban','Kurban'],['asure','Aşure'],['mevlid','Mevlid'],['anneler','Anne-baba']];
+function etiketOf(g){const a=g.ad||'';
+  return/Kadir/.test(a)?'kadir':/Mevlid/.test(a)?'mevlid':/Kandil|Üç Ay/.test(a)?'kandil':/Ramazan Başlangıcı/.test(a)?'ramazan':/Ramazan Bayramı/.test(a)?'bayram':/Kurban/.test(a)?'kurban':/Aşure/.test(a)?'asure':/Hicri/.test(a)?'hicri':/Noel/.test(a)?'noel':/Paskalya/.test(a)?'paskalya':g.din=='yahudi'?'yahudi':g.tur=='anneler'||g.tur=='babalar'?'anneler':'genel'}
+const VERI={};
+async function veriYukle(ad){
+  if(VERI[ad])return VERI[ad];
+  const r=await fetch((ad=='kuran'?'kuran':ad=='hadis'?'hadis':'kitab')+'.json');if(!r.ok)throw new Error('yok');
+  const j=await r.json();
+  if(ad=='tevrat'||ad=='incil'){VERI.tevrat={kaynak:j.kaynak,kitap:j.tevrat};VERI.incil={kaynak:j.kaynak,kitap:j.incil};}else VERI[ad]=j;
+  return VERI[ad];
+}
+const D={mod:'sablon',kitap:'',etiket:'',sec:null,i:0,selam:true};
+function gununIndeksi(n,ek){return hash(iso(T)+'|'+ek)%n}
+function havuz(){
+  const et=D.etiket;
+  const l=D.kitap=='kuran'?KSEC:D.kitap=='hadis'?(VERI.hadis?VERI.hadis.h:[]):D.kitap=='tevrat'?TSEC:ISEC;
+  const tag=x=>D.kitap=='hadis'?x[4]:D.kitap=='kuran'?x[3]:x[4];
+  const f=et?l.filter(x=>tag(x).split(' ').includes(et)):l;
+  return f.length?f:l;
+}
+// Seçili pasajın metni: {baslik, ar, tr, not}
+function pasaj(){
+  const s=D.sec;if(!s)return null;
+  if(D.kitap=='kuran'){const q=VERI.kuran,[su,a1,a2]=s,son=a2&&a2>a1?a2:a1,ar=[],tr=[];
+    for(let a=a1;a<=son;a++){ar.push(q.a[su-1][a-1]+' ﴿'+a.toLocaleString('ar-EG')+'﴾');tr.push(q.t[su-1][a-1]);}
+    return{baslik:`${q.sure[su-1]} Suresi, ${a1}${son>a1?'-'+son+'. ayetler':'. ayet'}`,ar:ar.join(' '),tr:tr.join(' '),not:'Elmalılı Hamdi Yazır meali'};}
+  if(D.kitap=='hadis'){const[,ar,tr,kay]=s;const k=kay.map(x=>(x[0]=='B'?'Buhârî, ':'Müslim, ')+x.slice(2)).join('; ');return{baslik:'Hadis-i Şerif',ar,tr,not:k};}
+  const kt=VERI[D.kitap].kitap,[kod,b,v1,v2]=s,kb=kt.find(x=>x[0]==kod);if(!kb)return null;
+  const son=v2&&v2>v1?v2:v1,tr=[];for(let v=v1;v<=son;v++){const t=(kb[2][b-1]||[])[v-1];if(t)tr.push(t);}
+  return{baslik:`${kb[1].replace(' (Zebur)','')} ${b}:${v1}${son>v1?'-'+son:''}`,ar:'',tr:tr.join(' '),not:D.kitap=='tevrat'?(kod=='PSA'?'Zebur':['GEN','EXO','LEV','NUM','DEU'].includes(kod)?'Tevrat':'Tanah'):'İncil'};
+}
+function pasajMetni(){
+  const p=pasaj();if(!p)return'';
+  const k=byId(M.cid),ad=k?(k.hitap||k.name):'';
+  let bas='';if(D.selam){if(ad&&M.gunAd)bas=`${ad}, ${M.gunAd} vesilesiyle seninle paylaşmak istedim:\n\n`;else if(ad)bas=`${ad}, bugün seninle bunu paylaşmak istedim:\n\n`;else if(M.gunAd)bas=`${M.gunAd} vesilesiyle:\n\n`;}
+  const imza=ls0('hatirsor-imza');
+  return bas+(p.ar?p.ar+'\n\n':'')+'“'+p.tr+'”\n('+p.baslik+(p.not?' · '+p.not:'')+')'+(imza?'\n\n'+imza:'');
+}
+function diniCiz(){
+  const sec=D.kitap;
+  $('dkitap').innerHTML=KITAPLAR.map(([id,ad,alt])=>`<button class="kitap" data-kitap="${id}" aria-pressed="${id==sec}">${KAPAK[id]}<b>${ad}</b><span>${alt}</span></button>`).join('');
+  const g=$('dgos');if(!sec){g.innerHTML='<p class="hint">Bir kitap seç; o güne özel bir ayet ya da hadis açılır.</p>';return;}
+  if(!VERI[sec]){g.innerHTML='<p class="hint">Yükleniyor…</p>';veriYukle(sec).then(()=>{if(!D.sec)gunun();diniCiz();}).catch(()=>{g.innerHTML='<p class="hint">Metinler yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.</p>';});return;}
+  const p=pasaj();let sec2='';
+  if(sec=='kuran'){const q=VERI.kuran,[su,a1,a2]=D.sec||[1,1,0];
+    sec2=`<div class="two"><div><label for="dsure">Sure</label><select id="dsure">${q.sure.map((n,i)=>`<option value="${i+1}" ${i+1==su?'selected':''}>${i+1}. ${esc(n)}</option>`).join('')}</select></div>
+    <div class="two"><div><label for="da1">Ayet</label><input id="da1" type="number" min="1" max="${q.a[su-1].length}" value="${a1}" inputmode="numeric"></div><div><label for="da2">Bitiş</label><input id="da2" type="number" min="1" max="${q.a[su-1].length}" value="${a2||''}" placeholder="–" inputmode="numeric"></div></div></div>
+    <p class="hint" style="margin-top:4px">${esc(q.sure[su-1])} Suresi ${q.a[su-1].length} ayettir.</p>`;}
+  else if(sec=='hadis')sec2=`<label>Konu</label><div class="chips">${HETIKET.map(([v,t])=>`<button class="chip" data-het="${v}" aria-pressed="${v==D.etiket}">${t}</button>`).join('')}</div>`;
+  else{const kt=VERI[sec].kitap,[kod,b,v1,v2]=D.sec||[kt[0][0],1,1,0],kb=kt.find(x=>x[0]==kod)||kt[0];
+    sec2=`<label for="dkb">Kitap</label><select id="dkb">${kt.map(x=>`<option value="${x[0]}" ${x[0]==kb[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select>
+    <div class="two"><div><label for="dbo">Bölüm</label><input id="dbo" type="number" min="1" max="${kb[2].length}" value="${b}" inputmode="numeric"></div><div class="two"><div><label for="da1">Ayet</label><input id="da1" type="number" min="1" value="${v1}" inputmode="numeric"></div><div><label for="da2">Bitiş</label><input id="da2" type="number" min="1" value="${v2||''}" placeholder="–" inputmode="numeric"></div></div></div>`;}
+  g.innerHTML=`${sec2}<div class="ayk">${p?`<div class="kb">${esc(p.baslik)}</div>${p.ar?`<p class="ar" lang="ar" dir="rtl">${esc(p.ar)}</p>`:''}<p class="tr">${esc(p.tr)}</p><div class="sub">${esc(p.not)}</div>`:'<p class="hint">Bu numarada metin bulunamadı.</p>'}</div>
+   <div class="acts"><button class="btn line" data-dgun>Günün ${sec=='hadis'?'hadisi':'ayeti'}</button><button class="btn line" data-dbaska>Başka</button></div>
+   <label class="chk"><input type="checkbox" id="dselam" ${D.selam?'checked':''}> Başına selam satırı ekle${M.gunAd?' ('+esc(M.gunAd)+')':''}</label>
+   <p class="hint">${esc((VERI[sec]||{}).kaynak||'')}</p>`;
+  $('mtext').value=pasajMetni();wa();
+}
+function gunun(){const l=havuz();D.sec=l[gununIndeksi(l.length,D.kitap+D.etiket)];D.i=0;}
+function baska(){const l=havuz();D.i++;D.sec=l[(gununIndeksi(l.length,D.kitap+D.etiket)+D.i)%l.length];}
+function diniAc(kitap,etiket,gunAd){D.mod='dini';D.kitap=kitap||'';D.etiket=etiket&&etiket!='genel'?etiket:'';D.sec=null;if(gunAd!==undefined)M.gunAd=gunAd;sekme('mesaj');}
 
 /* ---------- Sekmeler, sayfalar ---------- */
 let akt='bugun',KURMA=null;
@@ -506,24 +965,29 @@ function ciz(){bugun();if(akt=='kisiler')kisiler();if(akt=='mesaj')mesaj();}
 function ac(h){$('sheet').innerHTML='<div class="grip"></div>'+h;$('shade').classList.add('on');}
 function kapat(){$('shade').classList.remove('on');}
 function detay(id){
-  const k=byId(id);if(!k)return;const s=durum(k),b=sonraki(k.bday),a=sonraki(k.anniv);
-  ac(`<div class="dh">${av(k)}<div><h3>${esc(k.name)}</h3><div class="sub">${esc(k.rel||'')}${k.phone?' · <span class="nowrap">'+esc(k.phone)+'</span>':''}</div></div></div>
+  const k=byId(id);if(!k)return;const s=durum(k),b=sonraki(k.bday),a=sonraki(k.anniv),sr=seri(k),yil=String(T.getFullYear());
+  ac(`<div class="dh">${av(k)}<div><h3>${esc(k.name)}</h3><div class="sub">${k.every?esc(cemAd(cemberi(k)))+' · ':''}${esc(k.rel||'')}${k.phone?' · <span class="nowrap">'+esc(k.phone)+'</span>':''}</div></div></div>
   <div class="acts"><button class="btn" data-ara="${k.id}">Aradım</button>${k.phone?`<a class="btn ghost" data-tel="${k.id}" href="tel:${esc(k.phone.replace(/[^\d+]/g,''))}">Ara</a>`:''}<button class="btn or" data-msg="${k.id}" data-cat="${b&&b.gun==0?'dogum':a&&a.gun==0?'yildonum':'halhatir'}">Mesaj yaz</button></div>
   <div class="stats">
    <div class="stat"><span>${k.hist&&k.hist[0]&&k.hist[0].tur=='mesaj'?'Son mesaj':'Son arama'}</span><b>${s.son?gun(s.son)+(hSaat(k.hist[0])?' '+hSaat(k.hist[0]):'')+' · '+once(s.gecen)+(k.hist[0].dk!=null?' · '+sureYaz(k.hist[0].dk):''):'Henüz yok'}</b></div>
    <div class="stat"><span>Sıradaki arama</span><b>${s.yok?'Hatırlatma yok':s.kalan<0?(-s.kalan)+' gün gecikti':gun(s.due)}</b></div>
    <div class="stat"><span>Doğum günü</span><b>${b?gun(b.d)+' · '+sonra(b.gun).toLocaleLowerCase('tr'):'Eklenmemiş'}</b></div>
    <div class="stat"><span>Evlilik yıldönümü</span><b>${a?gun(a.d)+(a.yil?' · '+a.yil+'. yıl':''):'Eklenmemiş'}</b></div>
+   <div class="stat"><span>Seri</span><b>${sr.n>=2?'🔥 '+sr.n+' kez üst üste':'Henüz yok'}</b></div>
+   <div class="stat"><span>Toplam</span><b>${(k.hist||[]).length} · bu yıl ${(k.hist||[]).filter(d=>hT(d).startsWith(yil)).length}</b></div>
   </div>
+  ${seriMetni(k,sr)?`<p class="hint">🔥 ${esc(k.name)}: ${esc(seriMetni(k,sr))}. Böyle devam!</p>`:''}
+  ${k.konu?`<p class="hint">Mesajlarda değin: ${esc(k.konu)}</p>`:''}
   ${k.not?`<div class="kart" style="background:var(--card);border:1px solid var(--line);margin-top:10px"><div class="mid"><div class="sub">Notlar</div><div style="white-space:pre-wrap">${esc(k.not)}</div></div></div>`:''}
-  <label for="dsik">Ne sıklıkla arayayım?</label>
+  <label for="dsik">Ne sıklıkla arayayım?${k.cf?' (çemberden: '+esc(cemAd(cemberi(k)))+')':''}</label>
   <select id="dsik" data-id="${k.id}">${SIK.map(([v,t])=>`<option value="${v}" ${v==k.every?'selected':''}>${t}</option>`).join('')}</select>
   <h2>Arama ve mesaj geçmişi</h2>
   <ul class="hist">${(k.hist||[]).slice(0,10).map((h,i)=>{const d=parse(hT(h));return `<li><span><b style="font-weight:600">${gun(d)} ${d.getFullYear()}</b>${hSaat(h)?' · '+hSaat(h):''}<br><span class="sub">${once(diff(T,d))}</span></span><span class="hr"><span class="dk">${h.tur=='mesaj'?'Mesaj':h.dk!=null?sureYaz(h.dk):'<span class="sub">süre yok</span>'}</span><button class="x" data-hsil="${k.id}:${i}" aria-label="Bu kaydı sil">×</button></span></li>`}).join('')||'<li class="sub">Kayıt yok</li>'}</ul>
   <div class="acts"><button class="btn line" data-edit="${k.id}">Düzenle</button><button class="btn line" data-del="${k.id}">Sil</button><button class="btn line" data-close>Kapat</button></div>`);
 }
 function form(id){
-  const k=byId(id)||{every:30,rel:'Arkadaş',hist:[]};FOTO=k.foto||'';
+  const k=byId(id)||{every:CS.dost,rel:'Arkadaş',hist:[],cember:'dost',cf:true};FOTO=k.foto||'';
+  const cem=cemberi(k),bt=bayramTip(k),ro=rolu(k);
   ac(`<h3 style="margin:0 0 4px;font-size:24px">${id?'Kişiyi düzenle':'Yeni kişi'}</h3>
   <form id="kf" data-id="${id||''}">
    ${!id&&REHBER?'<button class="btn ghost" type="button" data-doldur style="width:100%;margin-top:8px">Rehberden doldur</button>':''}
@@ -532,11 +996,19 @@ function form(id){
    <label for="f2">Mesajlarda hitap</label><input id="f2" name="hitap" placeholder="ör. Canım annem" value="${esc(k.hitap)}">
    <div class="two"><div><label for="f3">Yakınlık</label><select id="f3" name="rel">${YAK.map(r=>`<option ${r==k.rel?'selected':''}>${r}</option>`).join('')}</select></div>
    <div><label for="f4">Telefon</label><input id="f4" name="phone" type="tel" value="${esc(k.phone)}"></div></div>
-   <label for="f5">Ne sıklıkla arayayım?</label><select id="f5" name="every">${SIK.map(([v,t])=>`<option value="${v}" ${v==k.every?'selected':''}>${t}</option>`).join('')}</select>
+   <label for="f9">Yakınlık çemberi</label><select id="f9" name="cember">${CEMBER.map(([c,ad])=>`<option value="${c}" ${c==cem?'selected':''}>${ad} (${esc(sikAd(CS[c]))})</option>`).join('')}</select>
+   <label class="chk"><input type="checkbox" name="cf" id="f10" ${k.cf?'checked':''}> Çemberin arama sıklığını kullan</label>
+   <label for="f5">Ne sıklıkla arayayım?</label><select id="f5" name="every" ${k.cf?'disabled':''}>${SIK.map(([v,t])=>`<option value="${v}" ${v==(k.cf?CS[cem]:k.every)?'selected':''}>${t}</option>`).join('')}</select>
    <div class="two"><div><label for="f6">Doğum günü</label><input id="f6" name="bday" type="date" value="${esc(k.bday)}"></div>
    <div><label for="f7">Evlilik tarihi</label><input id="f7" name="anniv" type="date" value="${esc(k.anniv)}"></div></div>
    <label for="f9">Notlar <span class="sub">(konuşurken hatırlamak istediklerin)</span></label><textarea id="f9" name="not" style="min-height:90px;font-size:16px" placeholder="ör. Kızı üniversiteye başladı, dizinden ameliyat oldu">${esc(k.not||'')}</textarea>
    <label for="f8">Son aradığım gün</label><input id="f8" name="last" type="date" max="${iso(T)}" value="${esc(k.hist[0]?hT(k.hist[0]):'')}">
+   <div class="two"><div><label for="f11">Bayram ve kandillerde</label><select id="f11" name="bayram">${[['ara','Bayramda ara'],['mesaj','Mesaj at'],['yok','Hatırlatma']].map(([v,t])=>`<option value="${v}" ${v==bt?'selected':''}>${v=='yok'?'Hatırlatma yok':t}</option>`).join('')}</select></div>
+   <div><label for="f12">Anneler / Babalar Günü</label><select id="f12" name="rol">${[['','Yok'],['anne','Anneler Günü'],['baba','Babalar Günü']].map(([v,t])=>`<option value="${v}" ${v==ro?'selected':''}>${t}</option>`).join('')}</select></div></div>
+   <label for="f15">Dini günlerini hatırlat</label><select id="f15" name="din">${DINLER.map(([v,t])=>`<option value="${v}" ${v==dinOf(k)?'selected':''}>${t}</option>`).join('')}</select>
+   <label class="chk"><input type="checkbox" name="kandil" ${kandilAc(k)?'checked':''}> Kandil ve dini gün mesajı listesine ekle (İslam)</label>
+   <label for="f13">Mesajlarda değin</label><input id="f13" name="konu" placeholder="ör. yeni işin, torunun, bahçen" value="${esc(k.konu)}">
+   <p class="hint">"…nasıl?" diye sorulabilecek bir şey yaz; mesajlara kendiliğinden eklenir.</p>
    <div class="acts"><button class="btn or" type="submit">Kaydet</button><button class="btn line" type="button" data-close>Vazgeç</button></div>
   </form>`);
   setTimeout(()=>$('f1').focus(),50);
@@ -928,6 +1400,40 @@ function yedekYukle(f){
   }catch(e){bildir('Bu dosya bir Hatır Sor yedeği değil')}};
   r.readAsText(f);
 }
+function cemberAyar(){
+  ac(`<h3 style="margin:0;font-size:24px">Yakınlık çemberleri</h3>
+  <p class="sub" style="margin:6px 2px 0">Sıklığı değiştirince "çemberin sıklığını kullan" işaretli kişilerin hepsi güncellenir.</p>
+  ${CEMBER.map(([c,ad])=>`<label for="cs-${c}">${ad} · ${K.filter(k=>cemberi(k)==c).length} kişi</label><select id="cs-${c}" data-cs="${c}">${SIK.map(([v,t])=>`<option value="${v}" ${v==CS[c]?'selected':''}>${t}</option>`).join('')}</select>`).join('')}
+  <div class="acts"><button class="btn ghost" data-cemata>Herkesi çemberine bağla</button><button class="btn line" data-close>Kapat</button></div>
+  <p class="hint">"Herkesi çemberine bağla", kişiye özel sıklıkları kaldırıp herkese çemberinin sıklığını verir.</p>`);
+}
+function karneSayfa(){
+  const kr=karne();
+  const cem=CEMBER.map(([c,ad])=>{const l=K.filter(k=>k.every&&cemberi(k)==c);if(!l.length)return'';const z=l.filter(k=>durum(k).kalan>=0).length,o=Math.round(z/l.length*100);
+    return`<div class="cbar"><span>${ad}</span><div class="bar${o<50?' over':''}"><i style="width:${o}%"></i></div><em>%${o}</em></div>`}).join('');
+  const aylar=[];for(let i=5;i>=0;i--){const d=new Date(T.getFullYear(),T.getMonth()-i,1),a=iso(d).slice(0,7);aylar.push([AY[d.getMonth()].slice(0,3),kr.tum.filter(x=>x.startsWith(a)).length]);}
+  const mx=Math.max(1,...aylar.map(x=>x[1]));
+  const ihmal=K.filter(k=>k.every).map(k=>[k,durum(k)]).filter(x=>x[1].kalan<0).sort((a,b)=>a[1].kalan-b[1].kalan).slice(0,3);
+  const st=istat(),mxH=Math.max(1,...st.hafta.map(x=>x.n)),rz=rozetler();
+  const kars=(a,b)=>a>b?`<span style="color:var(--teal)">▲ ${a-b}</span>`:a<b?`<span style="color:var(--or)">▼ ${b-a}</span>`:'<span class="sub">=</span>';
+  ac(`<h3 style="margin:0;font-size:24px">Karnem</h3>
+  <h2>Haftalık</h2><div class="karne">
+   <div class="stat"><span>Bu hafta</span><b>${st.buH.n} ${kars(st.buH.n,st.gecH.n)}</b></div>
+   <div class="stat"><span>Geçen hafta</span><b>${st.gecH.n}</b></div>
+   <div class="stat"><span>Bu hafta kişi</span><b>${st.buH.kisi}</b></div></div>
+  <div class="hafta">${st.hafta.map((w,i)=>`<div><b>${w.n}</b><i style="height:${w.n/mxH*70}%;${i==7?'':'opacity:.55'}"></i>${i==7?'Bu':w.b.getDate()+' '+AY[w.b.getMonth()].slice(0,3)}</div>`).join('')}</div>
+  <h2>Aylık</h2><div class="karne">
+   <div class="stat"><span>${st.buA.ad}</span><b>${st.buA.n} ${kars(st.buA.n,st.gecA.n)}</b></div>
+   <div class="stat"><span>${st.gecA.ad}</span><b>${st.gecA.n}</b></div>
+   <div class="stat"><span>Bu ay kişi</span><b>${st.buA.kisi}</b></div></div>
+  <h2>Rozetler <small>${rz.filter(r=>r.var).length}/${rz.length}</small></h2>
+  <div class="rozetler">${rz.map(r=>`<div class="rozet${r.var?'':' yok'}"><i>${r.ikon}</i><b>${esc(r.ad)}</b><span>${esc(r.ac)}</span></div>`).join('')}</div>
+  <h2>Son 6 ay arama</h2><div class="aylar">${aylar.map(([a,n])=>`<div><b>${n}</b><i style="height:${n/mx*80}%"></i>${a}</div>`).join('')}</div>
+  <h2>Çemberlere göre zamanında</h2>${cem||'<p class="hint">Henüz kişi yok.</p>'}
+  <h2>Seriler 🔥</h2><ul class="hist">${kr.seriler.slice(0,5).map(x=>`<li><span>${esc(x.k.name)}</span><span class="fire">${x.s.n} kez${seriMetni(x.k,x.s)?' · '+esc(seriMetni(x.k,x.s).split(' · ')[0]):''}</span></li>`).join('')||'<li class="sub">Bir kişiyi 2 kez üst üste zamanında arayınca seri başlar.</li>'}</ul>
+  ${ihmal.length?`<h2>En çok bekleyenler</h2><ul class="hist">${ihmal.map(([k,s])=>`<li><span>${esc(k.name)}</span><span class="sub">${-s.kalan} gün gecikti</span></li>`).join('')}</ul>`:''}
+  <div class="acts"><button class="btn line" data-close>Kapat</button></div>`);
+}
 function ayarlar(){
   const iz='Notification' in window?Notification.permission:'yok';
   const bil=iz=='granted'?'<button class="btn ghost" data-bdeneme>Bildirimler açık · şimdi bir özet gönder</button>'
@@ -940,6 +1446,15 @@ function ayarlar(){
    ${iz=='granted'?'<button class="btn line" data-bdeneme>Şimdiki özeti göster</button>':iz=='denied'?'<p>Bildirim izni kapalı. Telefonun Ayarlar bölümünden Hatır Sor için bildirimlere izin verebilirsin.</p>':''}
    <p style="margin-top:10px">Takvim: doğum günleri ve yıldönümleri telefonunun takvimine her yıl tekrar eden, sabah 09:00 uyarılı etkinlik olarak eklenir.</p>
    <button class="btn" data-ics>Takvime aktar</button>
+   <p style="margin-top:10px">Yakınlık çemberleri: her çemberin varsayılan arama sıklığı.</p>
+   <button class="btn ghost" data-cemset>Çemberleri düzenle</button>
+   <label class="chk"><input type="checkbox" id="kaydir" ${KAYDIR?'checked':''}> Arama günlerini hafifçe kaydır (aynı kişi hep haftanın aynı günü çıkmasın)</label>
+   <label for="imza">Mesajların altına imza (isteğe bağlı)</label><input id="imza" placeholder="ör. Hakan" value="${esc(ls.get('hatirsor-imza')||'')}">
+   <p style="margin-top:10px">Özel günler 1 hafta önceden geri sayımla hatırlatılır.</p>
+   <label for="bdin">Benim dinî günlerim</label><select id="bdin">${DINLER.map(([v,t])=>`<option value="${v}" ${v==BENIM_DIN?'selected':''}>${t}</option>`).join('')}</select>
+   <label class="chk"><input type="checkbox" id="tumdin" ${ls.get('hatirsor-tumdin')==='1'?'checked':''}> Üç dinin bayramlarını da göster (kişilerin dinine göre zaten gösterilir)</label>
+   <label class="chk"><input type="checkbox" id="milli" ${MILLI_AC?'checked':''}> Millî bayramları ve anma günlerini göster</label>
+   <p>İslami günler Diyanet takvimine göre ${esc(gun(parse(DINI_SON))+' '+DINI_SON.slice(0,4))} tarihine kadar yüklü.</p>
    <p style="margin-top:10px">${kul?'Hesap: '+esc(kul.email)+'. Kişilerin bulutta saklanır; hangi telefondan girersen gir aynı listeyi görürsün.':db?'Giriş yaparsan kişilerin bulutta saklanır ve telefon değişse de kaybolmaz.':'Bulut bağlantısı kurulamadı; kişilerin şimdilik bu telefonda.'}</p>
    ${kul?'<button class="btn" data-esitle>Şimdi eşitle</button><button class="btn line" data-cikis>Çıkış yap</button>':db?'<button class="btn or" data-giris>Giriş yap / hesap oluştur</button>':''}
    <p style="margin-top:10px">Yedek dosyası: istersen ayrıca telefonuna da yedek al.</p>
@@ -953,7 +1468,7 @@ const yf=Object.assign(document.createElement('input'),{type:'file',accept:'appl
 document.body.appendChild(yf);yf.addEventListener('change',()=>{if(yf.files[0])yedekYukle(yf.files[0]);yf.value='';});
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button,[data-open],a');if(!t)return;
+  const t=e.target.closest('button,[data-open],[data-karne],a');if(!t)return;
   const d=t.dataset;
   if('rehber' in d)return rehberdenEkle();
   if('ice' in d)return iceAktar();
@@ -996,11 +1511,26 @@ document.addEventListener('click',e=>{
     const eski=JSON.stringify(K);K=[];kaydet();kapat();ciz();return bildir('Tüm kişiler silindi',()=>{K=JSON.parse(eski);kaydet();ciz()});
   }
   if(d.t)return sekme(d.t);
+  if(d.mmod){D.mod=d.mmod;if(d.mmod=='dini'&&!D.kitap){D.kitap='kuran';D.sec=null;}return mesaj();}
+  if(d.kitap){D.kitap=d.kitap;D.sec=null;D.i=0;if(d.kitap!='hadis'&&!['','genel'].includes(D.etiket)){}return diniCiz();}
+  if(d.het!==undefined){D.etiket=d.het;gunun();return diniCiz();}
+  if('dgun' in d){gunun();return diniCiz();}
+  if('dbaska' in d){baska();return diniCiz();}
+  if(d.dini){kapat();return diniAc(d.dini,d.etiket,d.gun);}
+  if(d.cf!==undefined){CF=d.cf;return kisiler();}
+  if(d.bara){const k=byId(+d.bara);if(k){kutlaIsaretle(k,d.key);aradim(k.id);}return;}
+  if(d.kuyruk)return kuyrukBaslat(d.kuyruk,d.ilk);
+  if('qnext' in d)return kuyrukIleri();
+  if('karne' in d)return karneSayfa();
+  if('cemset' in d)return cemberAyar();
+  if('cemata' in d){const eski=JSON.stringify(K);for(const k of K){k.cember=cemberi(k);k.cf=true;k.every=CS[k.cember];}kaydet();ciz();cemberAyar();return bildir('Herkes çemberinin sıklığına bağlandı',()=>{K=JSON.parse(eski);kaydet();ciz()});}
+  if(t.id=='mwa'&&D.mod=='dini'&&D.kitap){ls.set('hatirsor-dini',String(+(ls.get('hatirsor-dini')||0)+1));setTimeout(()=>{bugun();},300);}
+  if(t.id=='mwa'&&M.kuyruk){const k=byId(M.cid);if(k){kutlaIsaretle(k,M.kuyruk.key);kaydet();}}
   if(d.ara){e.stopPropagation();return aradim(+d.ara);}
-  if(d.msg!==undefined){kapat();return mesajaGit(d.msg?+d.msg:'',d.cat);}
+  if(d.msg!==undefined){kapat();return mesajaGit(d.msg?+d.msg:'',d.cat,null,d.gun||'');}
   if(d.open)return detay(+d.open);
   if(d.cat&&t.classList.contains('kt')){M.cat=d.cat;M.i=0;return mesaj();}
-  if(d.tone){M.tone=d.tone;M.i=0;return mesaj();}
+  if(d.tone){M.tone=d.tone;M.elle=true;M.i=0;return mesaj();}
   if(d.close!==undefined)return kapat();
   if(d.edit)return form(+d.edit);
   if(d.del){
@@ -1013,13 +1543,24 @@ document.addEventListener('keydown',e=>{
   if((e.key=='Enter'||e.key==' ')&&e.target.matches('[data-open]')){e.preventDefault();detay(+e.target.dataset.open);}
 });
 $('shade').addEventListener('click',e=>{if(e.target.id=='shade')kapat()});
-$('sheet').addEventListener('change',e=>{if(e.target.id=='dsik'){const k=byId(+e.target.dataset.id);k.every=+e.target.value;kaydet();ciz();detay(k.id);}});
+$('sheet').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id=='dsik'){const k=byId(+t.dataset.id);k.every=+t.value;k.cf=false;kaydet();ciz();detay(k.id);}
+  if(t.id=='f10'||t.id=='f9'){const on=$('f10').checked;$('f5').disabled=on;if(on)$('f5').value=CS[$('f9').value];}
+  if(t.dataset.cs){CS[t.dataset.cs]=+t.value;let n=0;for(const k of K)if(k.cf&&cemberi(k)==t.dataset.cs){k.every=+t.value;n++;}kaydet();ciz();bildir(cemAd(t.dataset.cs)+': '+sikAd(+t.value)+(n?' · '+n+' kişi güncellendi':''));}
+  if(t.id=='kaydir'){KAYDIR=t.checked;kaydet();ciz();}
+  if(t.id=='bdin'){BENIM_DIN=t.value;ls.set('hatirsor-din',t.value);kaydet();ciz();}
+  if(t.id=='tumdin'){ls.set('hatirsor-tumdin',t.checked?'1':'0');kaydet();ciz();}
+  if(t.id=='milli'){MILLI_AC=t.checked;ls.set('hatirsor-milli',t.checked?'1':'0');kaydet();ciz();}
+  if(t.id=='imza'){ls.set('hatirsor-imza',t.value.trim());bildir('İmza kaydedildi');}
+});
 $('sheet').addEventListener('submit',e=>{
   e.preventDefault();if(e.target.id=='gf')return girisYap(e.target);if(e.target.id=='af')return aramaKaydet(e.target);if(e.target.id=='vf')return vcfEkle();if(e.target.id=='tf')return topluKaydet();if(e.target.id=='sf')return sifreKaydet();const f=new FormData(e.target),id=+e.target.dataset.id;
   let temiz=false;if(!id&&ORNEK){K=[];ORNEK=false;temiz=true;}
   const k=byId(id)||{id:Math.max(0,...K.map(x=>x.id))+1,hist:[],start:iso(T)};
   k.name=f.get('name').trim();k.hitap=f.get('hitap').trim();k.rel=f.get('rel');k.phone=f.get('phone').trim();
-  k.every=+f.get('every');k.bday=f.get('bday')||'';k.anniv=f.get('anniv')||'';k.foto=FOTO||'';k.not=(f.get('not')||'').trim();
+  k.cember=f.get('cember');k.cf=!!f.get('cf');k.every=k.cf?CS[k.cember]:+f.get('every');k.bday=f.get('bday')||'';k.anniv=f.get('anniv')||'';k.foto=FOTO||'';k.not=(f.get('not')||'').trim();
+  k.bayram=f.get('bayram');k.din=f.get('din');k.rol=f.get('rol');k.kandil=!!f.get('kandil');k.konu=(f.get('konu')||'').trim();
   const l=f.get('last');if(l&&!(k.hist[0]&&hT(k.hist[0])==l)&&!k.hist.some(x=>hT(x)==l)){k.hist.push(l);histSirala(k);}
   if(!id)K.push(k);kaydet();ciz();detay(k.id);bildir(id?'Değişiklikler kaydedildi':k.name+' eklendi'+(temiz?' · örnek kişiler kaldırıldı':''));
 });
@@ -1032,8 +1573,22 @@ const noktaYaz=i=>{const n=$('nokta');if(n)[...n.children].forEach((x,j)=>x.clas
 let trayZ;document.addEventListener('scroll',e=>{const t_=e.target;if(t_.id!='tray')return;clearTimeout(trayZ);trayZ=setTimeout(()=>{trayHedef=null;noktaYaz(trayNo(t_))},120);},true);
 document.addEventListener('keydown',e=>{if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.tanit')&&(e.key=='ArrowRight'||e.key=='ArrowLeft'))trayGit(e.key=='ArrowRight'?1:-1);});
 $('q').addEventListener('input',kisiler);
-$('mto').addEventListener('change',e=>{M.cid=e.target.value?+e.target.value:'';mesaj();});
-$('mnext').addEventListener('click',()=>{M.i++;mesaj();});
+$('mto').addEventListener('change',e=>{M.cid=e.target.value?+e.target.value:'';M.kuyruk=null;if(D.mod=='dini'){$('mtext').value=pasajMetni();wa();return;}const k=byId(M.cid);if(k&&!M.elle)M.tone=['İş','Öğretmen'].includes(k.rel)?'resmi':'samimi';mesaj();});
+$('mnext').addEventListener('click',()=>{if(D.mod=='dini'){if(D.kitap){baska();diniCiz();}return;}M.i++;mesaj();});
+// Dini mesaj seçimleri
+$('dini').addEventListener('change',e=>{
+  const t=e.target,v=+t.value;
+  if(t.id=='dselam'){D.selam=t.checked;$('mtext').value=pasajMetni();return wa();}
+  if(D.kitap=='kuran'&&VERI.kuran){const q=VERI.kuran;let[su,a1,a2]=D.sec||[1,1,0];
+    if(t.id=='dsure'){su=v;a1=1;a2=0;}if(t.id=='da1')a1=Math.max(1,Math.min(v||1,q.a[su-1].length));if(t.id=='da2')a2=v?Math.max(a1,Math.min(v,q.a[su-1].length,a1+9)):0;
+    D.sec=[su,a1,a2];}
+  if((D.kitap=='tevrat'||D.kitap=='incil')&&VERI[D.kitap]){const kt=VERI[D.kitap].kitap;let[kod,b,v1,v2]=D.sec||[kt[0][0],1,1,0];
+    if(t.id=='dkb'){kod=t.value;b=1;v1=1;v2=0;}const kb=kt.find(x=>x[0]==kod);
+    if(t.id=='dbo'){b=Math.max(1,Math.min(v||1,kb[2].length));v1=1;v2=0;}
+    const n=(kb[2][b-1]||[]).length||1;if(t.id=='da1')v1=Math.max(1,Math.min(v||1,n));if(t.id=='da2')v2=v?Math.max(v1,Math.min(v,n,v1+9)):0;
+    D.sec=[kod,b,v1,v2];}
+  diniCiz();
+});
 $('mtext').addEventListener('input',wa);
 // WhatsApp ya da SMS ile gönderilen mesaj da "hatır sorma" sayılır: geçmişe yazılır, sıradaki arama ileri kayar
 for(const a of ['mwa','msms'])$(a).addEventListener('click',()=>{const k=byId(M.cid);if(!k)return;const once_=JSON.stringify(K);
