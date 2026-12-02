@@ -3,6 +3,8 @@
 // Supabase'in gizli ayarlarında (secrets) durur; tarayıcıya hiç gitmez.
 //   ANTHROPIC_API_KEY  → "Claude ile yaz"     (isteğe bağlı model: ANTHROPIC_MODEL)
 //   OPENAI_API_KEY     → "ChatGPT ile yaz"    (isteğe bağlı model: OPENAI_MODEL)
+// Gizli ayar yoksa anahtarlar hatirsor_ayar tablosundaki "yz" satırından okunur
+// ({"anthropic":"...","openai":"..."}); bu tabloyu uygulamadan kimse okuyamaz, yalnızca sunucu.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -22,6 +24,17 @@ const SISTEM =
   "dini günlerde saygılı ol; başsağlığında asla espri yapma. Üç seçenek birbirinden belirgin biçimde farklı olsun. " +
   'Yalnızca şu biçimde geçerli JSON döndür, başka hiçbir şey yazma: {"mesajlar":["...","...","..."]}';
 
+let AYAR: Record<string, string> | null = null;
+async function anahtar(env: string, alan: string) {
+  const v = Deno.env.get(env);
+  if (v) return v;
+  if (!AYAR) {
+    const { data } = await db.from("hatirsor_ayar").select("deger").eq("anahtar", "yz").maybeSingle();
+    AYAR = (data?.deger as Record<string, string>) || {};
+  }
+  return AYAR[alan] || "";
+}
+
 function ayikla(metin: string): string[] {
   const t = metin.replace(/```(?:json)?/g, "").trim();
   try {
@@ -35,7 +48,7 @@ function ayikla(metin: string): string[] {
 }
 
 async function claude(istek: string) {
-  const key = Deno.env.get("ANTHROPIC_API_KEY");
+  const key = await anahtar("ANTHROPIC_API_KEY", "anthropic");
   if (!key) throw { kod: "anahtar_yok", mesaj: "Claude için API anahtarı eklenmemiş." };
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -51,7 +64,7 @@ async function claude(istek: string) {
 }
 
 async function chatgpt(istek: string) {
-  const key = Deno.env.get("OPENAI_API_KEY");
+  const key = await anahtar("OPENAI_API_KEY", "openai");
   if (!key) throw { kod: "anahtar_yok", mesaj: "ChatGPT için API anahtarı eklenmemiş." };
   const r = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
