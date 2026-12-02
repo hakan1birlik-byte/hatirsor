@@ -42,7 +42,8 @@ header{background:var(--head);color:#fff;padding:calc(22px + env(safe-area-inset
 .welcome h3{margin:0 0 6px;font-size:22px}
 .welcome .acts{flex-direction:column}
 .brand svg{width:34px;height:34px}
-.date{margin-top:18px;font-size:15px;opacity:.92}
+.btxt{display:flex;flex-direction:column;line-height:1.15}.bdate{font-size:14px;font-weight:500;opacity:.92;margin-top:3px}
+h1{margin-top:16px!important}
 h1{margin:2px 0 0;font-size:34px;line-height:1.08;font-weight:800;text-wrap:balance}
 .note{font-size:13px;opacity:.85;margin-top:10px}
 main{padding:6px 16px}
@@ -97,19 +98,20 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
 .stat{background:var(--card);border-radius:16px;padding:10px 12px;border:1px solid var(--line)}
 .stat span{font-size:13px;color:var(--mute);display:block}.stat b{font-weight:600}
-.hist{margin:6px 0 0;padding:0;list-style:none;font-size:15px}.hist li{padding:7px 2px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.hist{margin:6px 0 0;padding:0;list-style:none;font-size:15px}.hist li{padding:9px 2px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;line-height:1.35}.hr{display:flex;align-items:center;gap:6px}.dk{font-weight:600;color:var(--teal);white-space:nowrap}.x{border:0;background:none;color:var(--mute);font-size:22px;width:36px;height:36px;border-radius:10px;cursor:pointer}.x:hover{background:var(--card)}
+.sure{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 16px;border-radius:14px;display:none;align-items:center;gap:12px;z-index:20;width:max-content;max-width:calc(100% - 32px);font-size:15px}
 .toast.on{display:flex}.toast button{background:none;border:0;color:var(--sun);font:600 15px Outfit;min-height:36px;cursor:pointer}
 .nowrap{white-space:nowrap}
+.vr{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}.vr[hidden]{display:none}.vr input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--or)}.vr .mid{display:flex;flex-direction:column}.vr input:disabled+.mid{opacity:.5}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 8h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H17l-8 7v-7H6a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="#fff"/><path d="M20 26s-7-4.3-7-8.6A3.6 3.6 0 0 1 20 15a3.6 3.6 0 0 1 7 2.4C27 21.7 20 26 20 26z" fill="#e8471f"/></svg>Hatır Sor
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 8h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H17l-8 7v-7H6a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="#fff"/><path d="M20 26s-7-4.3-7-8.6A3.6 3.6 0 0 1 20 15a3.6 3.6 0 0 1 7 2.4C27 21.7 20 26 20 26z" fill="#e8471f"/></svg><div class="btxt"><span>Hatır Sor</span><span class="bdate"><span id="today"></span><span id="sync"></span></span></div>
   <button class="gear" id="ayar" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
-  <div class="date"><span id="today"></span><span id="sync"></span></div>
   <h1 id="hero">Bugün kimin hatırını soracaksın?</h1>
   <div class="note" id="note" hidden>Şu an örnek kişileri görüyorsun. Ayarlar'dan silip kendi kişilerini ekleyebilirsin.</div>
 </header>
@@ -117,7 +119,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
   <section id="t-bugun"></section>
   <section id="t-kisiler" hidden>
     <h2>Kişilerim <small id="kcount"></small></h2>
-    <button class="btn ghost" id="rehber" data-rehber hidden style="width:100%;margin-bottom:10px">Telefon rehberinden kişi seç</button>
+    <button class="btn ghost" data-ice style="width:100%;margin-bottom:10px">Rehberden kişileri içe aktar</button>
     <input class="search" id="q" type="search" placeholder="İsim ara" aria-label="İsim ara">
     <div class="list" id="klist" style="margin-top:10px"></div>
   </section>
@@ -196,18 +198,25 @@ const yerelKaydet=()=>{
   if('caches' in window)caches.open('hs-data').then(c=>c.put('data.json',new Response(JSON.stringify(K),{headers:{'Content-Type':'application/json'}}))).catch(()=>{});
 };
 const byId=id=>K.find(k=>k.id==id);
+// Arama kaydı: eski kayıtlar 'YYYY-MM-DD', yeniler {t:'YYYY-MM-DDTHH:MM', dk:sayı|null}
+const hT=h=>typeof h=='string'?h:h.t.slice(0,10);
+const hSaat=h=>typeof h=='string'?'':h.t.slice(11,16);
+const hKey=h=>typeof h=='string'?h:h.t;
+const histSirala=k=>{k.hist=(k.hist||[]).slice().sort((a,b)=>hKey(b)<hKey(a)?-1:hKey(b)>hKey(a)?1:0)};
+const saatSimdi=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
+const sureYaz=dk=>dk==null?'':dk==0?'ulaşılamadı':dk<60?dk+' dk':Math.floor(dk/60)+' sa'+(dk%60?' '+dk%60+' dk':'');
 
 function durum(k){
-  const son=k.hist&&k.hist.length?parse(k.hist[0]):null;
+  const son=k.hist&&k.hist.length?parse(hT(k.hist[0])):null;
   const due=son?add(son,k.every):k.start?add(parse(k.start),k.every):T;
   return {son,gecen:son?diff(T,son):null,kalan:diff(due,T),due};
 }
-function sonraki(s){if(!s)return null;const o=parse(s);let d=new Date(T.getFullYear(),o.getMonth(),o.getDate());if(d<T)d=new Date(T.getFullYear()+1,o.getMonth(),o.getDate());return{d,gun:diff(d,T),yil:d.getFullYear()-o.getFullYear()}}
+function sonraki(s){if(!s)return null;const o=parse(s);let d=new Date(T.getFullYear(),o.getMonth(),o.getDate());if(d<T)d=new Date(T.getFullYear()+1,o.getMonth(),o.getDate());return{d,gun:diff(d,T),yil:o.getFullYear()<1800?null:d.getFullYear()-o.getFullYear()}}
 function olaylar(maks){
   const out=[];
   for(const k of K){
-    const b=sonraki(k.bday);if(b&&b.gun<=maks)out.push({k,tur:'Doğum günü',cat:'dogum',...b,ek:b.yil+' yaşına giriyor'});
-    const a=sonraki(k.anniv);if(a&&a.gun<=maks)out.push({k,tur:'Evlilik yıldönümü',cat:'yildonum',...a,ek:a.yil+'. yıl'});
+    const b=sonraki(k.bday);if(b&&b.gun<=maks)out.push({k,tur:'Doğum günü',cat:'dogum',...b,ek:b.yil?b.yil+' yaşına giriyor':'Doğum günü'});
+    const a=sonraki(k.anniv);if(a&&a.gun<=maks)out.push({k,tur:'Evlilik yıldönümü',cat:'yildonum',...a,ek:a.yil?a.yil+'. yıl':'Yıldönümü'});
   }
   const y=new Date(T.getFullYear()+(T.getMonth()==0&&T.getDate()==1?0:1),0,1),yg=diff(y,T);
   if(yg<=maks)out.push({k:null,tur:'Herkese',cat:'yeniyil',d:y,gun:yg,ek:'Yılbaşı'});
@@ -231,7 +240,7 @@ function bugun(){
   if(!K.length){
     $('hero').textContent='Hoş geldin! Sevdiklerini ekleyerek başla';
     $('t-bugun').innerHTML=`<div class="welcome"><h3>İlk kişini ekle</h3><div class="sub">Kimi ne sıklıkla aramak istediğini, doğum günlerini ve yıldönümlerini gir; sıra gelince sana hatırlatayım.</div>
-     <div class="acts">${db&&!kul?'<button class="btn or" data-giris>Hesabınla giriş yap</button>':''}${'contacts' in navigator&&'select' in navigator.contacts?'<button class="btn or" data-rehber>Telefon rehberinden seç</button>':''}<button class="btn" data-yeni>Elle kişi ekle</button><button class="btn line" data-ornek>Önce örnek kişilerle göz at</button></div></div>`;
+     <div class="acts">${db&&!kul?'<button class="btn or" data-giris>Hesabınla giriş yap</button>':''}<button class="btn or" data-ice>Rehberden içe aktar</button><button class="btn" data-yeni>Elle kişi ekle</button><button class="btn line" data-ornek>Önce örnek kişilerle göz at</button></div></div>`;
     return;
   }
   const ev=olaylar(30),bug=ev.filter(e=>e.gun==0),yak=ev.filter(e=>e.gun>0);
@@ -316,17 +325,17 @@ function kapat(){$('shade').classList.remove('on');}
 function detay(id){
   const k=byId(id);if(!k)return;const s=durum(k),b=sonraki(k.bday),a=sonraki(k.anniv);
   ac(`<div class="dh">${av(k)}<div><h3>${esc(k.name)}</h3><div class="sub">${esc(k.rel||'')}${k.phone?' · <span class="nowrap">'+esc(k.phone)+'</span>':''}</div></div></div>
-  <div class="acts"><button class="btn" data-ara="${k.id}">Aradım</button>${k.phone?`<a class="btn ghost" href="tel:${esc(k.phone.replace(/\s/g,''))}">Ara</a>`:''}<button class="btn or" data-msg="${k.id}" data-cat="${b&&b.gun==0?'dogum':a&&a.gun==0?'yildonum':'halhatir'}">Mesaj yaz</button></div>
+  <div class="acts"><button class="btn" data-ara="${k.id}">Aradım</button>${k.phone?`<a class="btn ghost" data-tel="${k.id}" href="tel:${esc(k.phone.replace(/[^\d+]/g,''))}">Ara</a>`:''}<button class="btn or" data-msg="${k.id}" data-cat="${b&&b.gun==0?'dogum':a&&a.gun==0?'yildonum':'halhatir'}">Mesaj yaz</button></div>
   <div class="stats">
-   <div class="stat"><span>Son arama</span><b>${s.son?gun(s.son)+' · '+once(s.gecen):'Henüz yok'}</b></div>
+   <div class="stat"><span>Son arama</span><b>${s.son?gun(s.son)+(hSaat(k.hist[0])?' '+hSaat(k.hist[0]):'')+' · '+once(s.gecen)+(k.hist[0].dk!=null?' · '+sureYaz(k.hist[0].dk):''):'Henüz yok'}</b></div>
    <div class="stat"><span>Sıradaki arama</span><b>${s.kalan<0?(-s.kalan)+' gün gecikti':gun(s.due)}</b></div>
    <div class="stat"><span>Doğum günü</span><b>${b?gun(b.d)+' · '+sonra(b.gun).toLocaleLowerCase('tr'):'Eklenmemiş'}</b></div>
-   <div class="stat"><span>Evlilik yıldönümü</span><b>${a?gun(a.d)+' · '+a.yil+'. yıl':'Eklenmemiş'}</b></div>
+   <div class="stat"><span>Evlilik yıldönümü</span><b>${a?gun(a.d)+(a.yil?' · '+a.yil+'. yıl':''):'Eklenmemiş'}</b></div>
   </div>
   <label for="dsik">Ne sıklıkla arayayım?</label>
   <select id="dsik" data-id="${k.id}">${SIK.map(([v,t])=>`<option value="${v}" ${v==k.every?'selected':''}>${t}</option>`).join('')}</select>
   <h2>Arama geçmişi</h2>
-  <ul class="hist">${(k.hist||[]).slice(0,6).map(d=>`<li><span>${gun(parse(d))} ${parse(d).getFullYear()}</span><span class="sub">${once(diff(T,parse(d)))}</span></li>`).join('')||'<li class="sub">Kayıt yok</li>'}</ul>
+  <ul class="hist">${(k.hist||[]).slice(0,10).map((h,i)=>{const d=parse(hT(h));return `<li><span><b style="font-weight:600">${gun(d)} ${d.getFullYear()}</b>${hSaat(h)?' · '+hSaat(h):''}<br><span class="sub">${once(diff(T,d))}</span></span><span class="hr"><span class="dk">${h.dk!=null?sureYaz(h.dk):'<span class="sub">süre yok</span>'}</span><button class="x" data-hsil="${k.id}:${i}" aria-label="Bu kaydı sil">×</button></span></li>`}).join('')||'<li class="sub">Kayıt yok</li>'}</ul>
   <div class="acts"><button class="btn line" data-edit="${k.id}">Düzenle</button><button class="btn line" data-del="${k.id}">Sil</button><button class="btn line" data-close>Kapat</button></div>`);
 }
 function form(id){
@@ -341,7 +350,7 @@ function form(id){
    <label for="f5">Ne sıklıkla arayayım?</label><select id="f5" name="every">${SIK.map(([v,t])=>`<option value="${v}" ${v==k.every?'selected':''}>${t}</option>`).join('')}</select>
    <div class="two"><div><label for="f6">Doğum günü</label><input id="f6" name="bday" type="date" value="${esc(k.bday)}"></div>
    <div><label for="f7">Evlilik tarihi</label><input id="f7" name="anniv" type="date" value="${esc(k.anniv)}"></div></div>
-   <label for="f8">Son aradığım gün</label><input id="f8" name="last" type="date" max="${iso(T)}" value="${esc(k.hist[0]||'')}">
+   <label for="f8">Son aradığım gün</label><input id="f8" name="last" type="date" max="${iso(T)}" value="${esc(k.hist[0]?hT(k.hist[0]):'')}">
    <div class="acts"><button class="btn or" type="submit">Kaydet</button><button class="btn line" type="button" data-close>Vazgeç</button></div>
   </form>`);
   setTimeout(()=>$('f1').focus(),50);
@@ -352,12 +361,43 @@ function bildir(m,undo){
   geri=undo||null;$('tmsg').textContent=m;$('tundo').style.display=undo?'':'none';
   $('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),5000);
 }
-function aradim(id){
-  const k=byId(id);if(!k)return;const once_=JSON.stringify(K);
-  k.hist=k.hist||[];if(k.hist[0]!=iso(T))k.hist.unshift(iso(T));
-  kaydet();ciz();if($('shade').classList.contains('on'))detay(id);
-  bildir(`${k.name} kaydedildi · sonraki arama ${gun(add(T,k.every))}`,()=>{K=JSON.parse(once_);kaydet();ciz();if($('shade').classList.contains('on'))detay(id)});
+const SURELER=[[0,'Ulaşamadım'],[1,'1 dk'],[3,'3 dk'],[5,'5 dk'],[10,'10 dk'],[15,'15 dk'],[30,'30 dk'],[60,'1 saat']];
+function aramaFormu(id,o={}){
+  const k=byId(id);if(!k)return;
+  const saat=o.saat||saatSimdi(),tarih=o.tarih||iso(T),dk=o.dk;
+  ac(`<h3 style="margin:0;font-size:24px">Görüşmeyi kaydet</h3>
+  <p class="sub" style="margin:4px 2px 0">${esc(k.name)}${o.olcum?' · görüşme süresi telefondan dönüşüne göre tahmin edildi, istersen değiştir':''}</p>
+  <form id="af" data-id="${k.id}" novalidate>
+   <div class="two"><div><label for="a1">Gün</label><input id="a1" type="date" max="${iso(T)}" value="${tarih}"></div>
+   <div><label for="a2">Saat</label><input id="a2" type="time" value="${saat}"></div></div>
+   <label>Kaç dakika konuştunuz?</label>
+   <div class="sure">${SURELER.map(([v,t])=>`<button type="button" class="chip" data-sure="${v}" aria-pressed="${dk===v}">${t}</button>`).join('')}</div>
+   <label for="a3">ya da dakika yaz</label><input id="a3" type="number" min="0" max="600" inputmode="numeric" placeholder="örn. 12" value="${dk!=null&&!SURELER.some(x=>x[0]===dk)?dk:''}">
+   <div class="acts"><button class="btn or" type="submit">Kaydet</button><button class="btn line" type="button" data-close>Vazgeç</button></div>
+  </form>`);
 }
+function aramaKaydet(f){
+  const id=+f.dataset.id,k=byId(id);if(!k)return;
+  const sec=f.querySelector('[data-sure][aria-pressed=true]'),yaz=$('a3').value.trim();
+  const dk=yaz!==''?Math.max(0,Math.round(+yaz)):sec?+sec.dataset.sure:null;
+  const tarih=$('a1').value||iso(T),saat=$('a2').value||saatSimdi();
+  const once_=JSON.stringify(K);
+  k.hist=k.hist||[];k.hist.push({t:tarih+'T'+saat,dk});histSirala(k);
+  kaydet();ciz();detay(id);
+  bildir(`${k.name}: ${dk===0?'ulaşılamadı olarak':sureYaz(dk)?sureYaz(dk)+' görüşme':'arama'} kaydedildi`,()=>{K=JSON.parse(once_);kaydet();ciz();detay(id)});
+}
+function aradim(id){aramaFormu(id);}
+// "Ara"ya basınca süreyi ölç: telefondan uygulamaya dönünce geçen süre önerilir
+let aranan=null;
+function aramaDonus(){
+  if(!aranan)return false;
+  const a=aranan;aranan=null;try{sessionStorage.removeItem('hatirsor-aranan')}catch(e){}
+  const sn=(Date.now()-a.bas)/1000;if(sn<8||sn>6*3600)return false;
+  const b=new Date(a.bas);
+  aramaFormu(a.id,{tarih:iso(new Date(b.getFullYear(),b.getMonth(),b.getDate())),saat:String(b.getHours()).padStart(2,'0')+':'+String(b.getMinutes()).padStart(2,'0'),dk:Math.max(1,Math.round(sn/60)),olcum:true});
+  return true;
+}
+try{const a=JSON.parse(sessionStorage.getItem('hatirsor-aranan'));if(a&&a.id)aranan=a}catch(e){}
 
 /* ---------- Supabase: hesap ve bulut eşitleme ---------- */
 // "ne izledim" projesi; Film Arşivi'nden ayrı oturum, ayrı tablo, üyeler app='hatirsor' ile işaretli. Kurulum: supabase-kurulum.sql
@@ -488,9 +528,95 @@ async function cikis(){
   yerelKaydet();kapat();syncYaz('');ciz();bildir('Çıkış yapıldı. Kişilerin hesabında duruyor.');
 }
 
+/* ---------- Rehberden içe aktarma: Android'de doğrudan, her cihazda .vcf dosyasıyla ---------- */
+const cihaz=/iPhone|iPad|iPod/.test(navigator.userAgent)?'ios':/Android/.test(navigator.userAgent)?'android':/Mac/.test(navigator.platform||navigator.userAgent)?'mac':'diger';
+const vf=Object.assign(document.createElement('input'),{type:'file',accept:'.vcf,text/vcard,text/x-vcard',multiple:true,hidden:true});
+document.body.appendChild(vf);vf.addEventListener('change',async()=>{const fs=[...vf.files];vf.value='';if(!fs.length)return;let t='';for(const f of fs)t+=await f.text()+'\n';vcfSecim(vcfOku(t));});
+function iceAktar(){
+  const nasil={
+    ios:'<b>iPhone:</b> Kişiler uygulamasında "Listeler"e dön, "Tüm Kişiler"e basılı tut › <b>Dışa Aktar</b> › Dosyalar\'a kaydet. Sonra aşağıdaki düğmeyle o dosyayı seç.',
+    android:'<b>Android:</b> Yukarıdaki düğmeyle doğrudan seçebilirsin. Doğum günleri de gelsin istersen: Kişiler › Ayarlar › <b>Dışa aktar</b> ile .vcf dosyası oluştur ve aşağıdan seç.',
+    mac:'<b>Mac:</b> Kişiler uygulamasında Cmd+A ile hepsini seç › Dosya › Dışa Aktar › <b>vCard\'ı Dışa Aktar</b>. Sonra aşağıdan o dosyayı seç.',
+    diger:'<b>Google Kişiler:</b> contacts.google.com › Dışa aktar › <b>vCard</b>. Sonra aşağıdan o dosyayı seç.'}[cihaz];
+  ac(`<h3 style="margin:0;font-size:24px">Rehberden içe aktar</h3>
+  <p class="sub" style="margin:6px 2px 12px">Ad, telefon numarası ve varsa doğum günü ile yıldönümü gelir. Hangi kişileri ekleyeceğini sonra sen seçersin.</p>
+  <div class="set">${REHBER?'<button class="btn or" data-rehber>Telefon rehberinden seç</button>':''}
+   <button class="btn ${REHBER?'':'or'}" data-vcf>Rehber dosyası seç (.vcf)</button></div>
+  <p class="hint" style="margin-top:12px">${nasil}</p>
+  <div class="acts"><button class="btn line" data-close>Kapat</button></div>`);
+}
+function qp(v){ // quoted-printable (eski Android vCard'ları)
+  v=v.replace(/=\r?\n/g,'');const b=[];for(let i=0;i<v.length;i++){if(v[i]=='='&&/^[0-9A-F]{2}$/i.test(v.substr(i+1,2))){b.push(parseInt(v.substr(i+1,2),16));i+=2}else b.push(v.charCodeAt(i))}
+  try{return new TextDecoder('utf-8').decode(new Uint8Array(b))}catch(e){return v}
+}
+function vTarih(v){
+  v=(v||'').trim();let m;
+  if(m=v.match(/^(\d{4})-?(\d{2})-?(\d{2})/))return m[1]+'-'+m[2]+'-'+m[3];
+  if(m=v.match(/^--(\d{2})-?(\d{2})/))return '1604-'+m[1]+'-'+m[2];
+  return '';
+}
+function vcfOku(metin){
+  const satir=metin.replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').split('\n'),out=[];let c=null;
+  const temiz=x=>x.replace(/\\n/gi,' ').replace(/\\([,;:\\])/g,'$1').trim();
+  for(const l of satir){
+    if(/^BEGIN:VCARD/i.test(l)){c={tel:[],etiket:{},tarih:{}};continue}
+    if(!c)continue;
+    if(/^END:VCARD/i.test(l)){
+      const ad=c.fn||c.n||c.org||'';
+      let ann=c.ann||'';for(const g in c.tarih)if(/anniversary|yıldönümü/i.test(c.etiket[g]||''))ann=c.tarih[g];
+      const tel=(c.tel.find(t=>t.cep)||c.tel[0]||{}).v||'';
+      if(ad||tel)out.push({name:ad||tel,phone:tel,bday:c.bday||'',anniv:ann});c=null;continue}
+    const i=l.indexOf(':');if(i<0)continue;
+    let ad=l.slice(0,i),val=l.slice(i+1);const grup=(ad.match(/^([^.;]+)\./)||[])[1];const ana=ad.replace(/^[^.;]+\./,'').split(';')[0].toUpperCase();
+    if(/ENCODING=QUOTED-PRINTABLE/i.test(ad))val=qp(val);
+    if(ana=='FN')c.fn=temiz(val);
+    else if(ana=='N'&&!c.n){const p=val.split(';').map(temiz);c.n=[p[3],p[1],p[2],p[0],p[4]].filter(Boolean).join(' ')}
+    else if(ana=='ORG'&&!c.org)c.org=temiz(val.split(';')[0]);
+    else if(ana=='TEL'){const v=val.replace(/^tel:/i,'').trim();if(v)c.tel.push({v,cep:/CELL|MOBILE|iPhone/i.test(ad)})}
+    else if(ana=='BDAY')c.bday=vTarih(val);
+    else if(ana=='ANNIVERSARY'||ana=='X-ANNIVERSARY')c.ann=vTarih(val);
+    else if(ana=='X-ABDATE'&&grup)c.tarih[grup]=vTarih(val);
+    else if(ana=='X-ABLABEL'&&grup)c.etiket[grup]=val;
+  }
+  return out;
+}
+const telNo=t=>(t||'').replace(/\D/g,'').replace(/^(90|0)/,'').slice(-10);
+let ADAY=[];
+function vcfSecim(liste){
+  const var_=K.filter(k=>!ORNEK);
+  ADAY=liste.filter((x,i)=>liste.findIndex(y=>y.name==x.name&&telNo(y.phone)==telNo(x.phone))==i).map(x=>({...x,var:var_.some(k=>k.name==x.name||(telNo(x.phone)&&telNo(k.phone)==telNo(x.phone)))}));
+  ADAY.sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+  if(!ADAY.length)return bildir('Bu dosyada kişi bulunamadı');
+  const yeni=ADAY.filter(x=>!x.var).length;
+  ac(`<h3 style="margin:0;font-size:24px">Kişileri seç</h3>
+  <p class="sub" style="margin:4px 2px 10px">${ADAY.length} kişi bulundu${yeni<ADAY.length?', '+(ADAY.length-yeni)+' tanesi zaten listende':''}. Hatırını sormak istediklerini işaretle.</p>
+  <form id="vf" novalidate>
+   <input class="search" id="vq" type="search" placeholder="İsim ara" aria-label="İsim ara">
+   <div class="acts" style="margin-top:8px"><button type="button" class="btn line" data-vtum>Tümünü seç</button><button type="button" class="btn line" data-vdg>Doğum günü olanlar</button><button type="button" class="btn line" data-vhic>Temizle</button></div>
+   <div id="vl" style="margin-top:8px">${ADAY.map((x,i)=>`<label class="vr" data-ad="${esc(x.name.toLocaleLowerCase('tr'))}"><input type="checkbox" value="${i}" ${x.var?'disabled':''}><span class="mid"><span class="nm">${esc(x.name)}</span><span class="sub">${[x.phone&&esc(x.phone),x.bday&&'Doğum günü '+gun(parse(x.bday)),x.anniv&&'Yıldönümü '+gun(parse(x.anniv)),x.var&&'zaten listende'].filter(Boolean).join(' · ')||'telefon yok'}</span></span></label>`).join('')}</div>
+   <label for="vs">Seçtiklerimi ne sıklıkla arayayım?</label><select id="vs">${SIK.map(([v,t])=>`<option value="${v}" ${v==30?'selected':''}>${t}</option>`).join('')}</select>
+   <div class="acts" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px"><button class="btn or" type="submit" id="vb">Seçilenleri ekle (0)</button><button class="btn line" type="button" data-close>Vazgeç</button></div>
+  </form>`);
+}
+function vSay(){const n=document.querySelectorAll('#vl input:checked').length;$('vb').textContent='Seçilenleri ekle ('+n+')';}
+function vcfEkle(){
+  const sec=[...document.querySelectorAll('#vl input:checked')].map(c=>ADAY[+c.value]);
+  if(!sec.length)return bildir('Önce en az bir kişi seç');
+  const every=+$('vs').value,once_=JSON.stringify(K),eo=ORNEK;
+  if(ORNEK){K=[];ORNEK=false;}
+  let id=Math.max(0,...K.map(x=>x.id)),n=0;
+  for(const x of sec){
+    if(K.some(k=>k.name==x.name||(telNo(x.phone)&&telNo(k.phone)==telNo(x.phone))))continue;
+    K.push({id:++id,name:x.name,hitap:x.name.split(/\s+/)[0],rel:'Arkadaş',phone:x.phone,every,hist:[],bday:x.bday,anniv:x.anniv,start:iso(add(T,-(every-1)+(n*3)%every))});n++;
+  }
+  kaydet();kapat();sekme('kisiler');
+  bildir(n+' kişi eklendi',()=>{K=JSON.parse(once_);ORNEK=eo;kaydet();ciz()});
+}
+$('sheet').addEventListener('input',e=>{if(e.target.id=='vq'){const q=e.target.value.trim().toLocaleLowerCase('tr');for(const l of document.querySelectorAll('#vl .vr'))l.hidden=q&&!l.dataset.ad.includes(q);}});
+$('sheet').addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#vl'))vSay();});
+
 /* ---------- Telefon rehberi (Android Chrome) ---------- */
 const REHBER='contacts' in navigator&&'select' in navigator.contacts;
-$('rehber').hidden=!REHBER;
 async function rehberdenEkle(){
   let sec;try{sec=await navigator.contacts.select(['name','tel'],{multiple:true})}catch(e){return bildir('Rehbere erişilemedi')}
   if(!sec||!sec.length)return;
@@ -580,6 +706,12 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-open],a');if(!t)return;
   const d=t.dataset;
   if('rehber' in d)return rehberdenEkle();
+  if('ice' in d)return iceAktar();
+  if('vcf' in d)return vf.click();
+  if('vtum' in d||'vdg' in d||'vhic' in d){for(const c of document.querySelectorAll('#vl input:not(:disabled)')){const x=ADAY[+c.value];c.checked='vtum' in d?!c.closest('.vr').hidden:'vdg' in d?!!(x.bday||x.anniv):false}return vSay();}
+  if('sure' in d){for(const b of t.parentNode.children)b.setAttribute('aria-pressed',b===t);$('a3').value='';return;}
+  if('hsil' in d){const [kid,i]=d.hsil.split(':').map(Number),k=byId(kid);if(!k)return;const once_=JSON.stringify(K);k.hist.splice(i,1);kaydet();ciz();detay(kid);return bildir('Arama kaydı silindi',()=>{K=JSON.parse(once_);kaydet();ciz();detay(kid)});}
+  if('tel' in d){aranan={id:+d.tel,bas:Date.now()};try{sessionStorage.setItem('hatirsor-aranan',JSON.stringify(aranan))}catch(e){}return;}
   if('giris' in d)return girisFormu(false);
   if('gecis' in d)return girisFormu(!$('gf').dataset.kayit,$('g1').value.trim());
   if('tekrar' in d)return onayTekrar();
@@ -619,12 +751,12 @@ document.addEventListener('keydown',e=>{
 $('shade').addEventListener('click',e=>{if(e.target.id=='shade')kapat()});
 $('sheet').addEventListener('change',e=>{if(e.target.id=='dsik'){const k=byId(+e.target.dataset.id);k.every=+e.target.value;kaydet();ciz();detay(k.id);}});
 $('sheet').addEventListener('submit',e=>{
-  e.preventDefault();if(e.target.id=='gf')return girisYap(e.target);if(e.target.id=='sf')return sifreKaydet();const f=new FormData(e.target),id=+e.target.dataset.id;
+  e.preventDefault();if(e.target.id=='gf')return girisYap(e.target);if(e.target.id=='af')return aramaKaydet(e.target);if(e.target.id=='vf')return vcfEkle();if(e.target.id=='sf')return sifreKaydet();const f=new FormData(e.target),id=+e.target.dataset.id;
   let temiz=false;if(!id&&ORNEK){K=[];ORNEK=false;temiz=true;}
   const k=byId(id)||{id:Math.max(0,...K.map(x=>x.id))+1,hist:[],start:iso(T)};
   k.name=f.get('name').trim();k.hitap=f.get('hitap').trim();k.rel=f.get('rel');k.phone=f.get('phone').trim();
   k.every=+f.get('every');k.bday=f.get('bday')||'';k.anniv=f.get('anniv')||'';
-  const l=f.get('last');if(l&&k.hist[0]!=l){k.hist=k.hist.filter(x=>x!=l);k.hist.push(l);k.hist.sort().reverse();}
+  const l=f.get('last');if(l&&!(k.hist[0]&&hT(k.hist[0])==l)&&!k.hist.some(x=>hT(x)==l)){k.hist.push(l);histSirala(k);}
   if(!id)K.push(k);kaydet();ciz();detay(k.id);bildir(id?'Değişiklikler kaydedildi':k.name+' eklendi'+(temiz?' · örnek kişiler kaldırıldı':''));
 });
 $('fab').addEventListener('click',()=>form());
@@ -637,14 +769,15 @@ $('mcopy').addEventListener('click',()=>{
   (navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>bildir('Mesaj kopyalandı')).catch(()=>{ta.select();bildir('Metni seçtim, kopyalayabilirsin')});
 });
 $('tundo').addEventListener('click',()=>{if(geri)geri();geri=null;$('toast').classList.remove('on');});
-ciz();yerelKaydet();oturumBaslat();
+ciz();yerelKaydet();oturumBaslat();setTimeout(aramaDonus,600);
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').then(()=>{
     if('Notification' in window&&Notification.permission=='granted'){bildirimKur();setTimeout(()=>swMesaj('bildir'),1500);}
   }).catch(()=>{});
 }
 // Gece yarısını geçince ekran yeni güne göre yenilensin
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){const n=new Date();n.setHours(0,0,0,0);if(n-T)return location.reload();cek();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(aramaDonus())return;const n=new Date();n.setHours(0,0,0,0);if(n-T)return location.reload();cek();}});
+addEventListener('focus',()=>{if(aranan&&!document.hidden)setTimeout(aramaDonus,300)});
 addEventListener('online',()=>cek());
 }
 </script>
