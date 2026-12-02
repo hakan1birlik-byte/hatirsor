@@ -104,6 +104,9 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 16px;border-radius:14px;display:none;align-items:center;gap:12px;z-index:20;width:max-content;max-width:calc(100% - 32px);font-size:15px}
 .toast.on{display:flex}.toast button{background:none;border:0;color:var(--sun);font:600 15px Outfit;min-height:36px;cursor:pointer}
 .nowrap{white-space:nowrap}
+.av.foto{padding:0;overflow:hidden;background:var(--line)}.av img{width:100%;height:100%;object-fit:cover;display:block}
+.vr .av{width:40px;height:40px;font-size:14px}
+.fsec{display:flex;align-items:center;gap:12px;margin-top:10px}.fsec .av{width:56px;height:56px;font-size:19px}
 /* Konu kutucukları */
 .ktiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .kt{aspect-ratio:1;border-radius:18px;border:2px solid transparent;background:var(--tb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:6px 4px;font:600 12.5px/1.1 Outfit,system-ui;color:var(--ink);text-align:center;transition:transform .15s,border-color .15s,box-shadow .15s}
@@ -265,7 +268,7 @@ function olaylar(maks){
   if(yg<=maks)out.push({k:null,tur:'Herkese',cat:'yeniyil',d:y,gun:yg,ek:'Yılbaşı'});
   return out.sort((a,b)=>a.gun-b.gun);
 }
-const av=(k,s='')=>`<span class="av" style="background:${RENK[k.id%RENK.length]}${s}" aria-hidden="true">${esc(k.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toLocaleUpperCase('tr'))}</span>`;
+const av=(k,s='')=>k.foto?`<span class="av foto" aria-hidden="true"><img src="${esc(k.foto)}" alt="" loading="lazy"></span>`:`<span class="av" style="background:${RENK[k.id%RENK.length]}${s}" aria-hidden="true">${esc(k.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toLocaleUpperCase('tr'))}</span>`;
 
 function aramaSatiri(k){
   const s=durum(k),pct=s.son?Math.min(100,s.gecen/k.every*100):100;
@@ -423,10 +426,11 @@ function detay(id){
   <div class="acts"><button class="btn line" data-edit="${k.id}">Düzenle</button><button class="btn line" data-del="${k.id}">Sil</button><button class="btn line" data-close>Kapat</button></div>`);
 }
 function form(id){
-  const k=byId(id)||{every:30,rel:'Arkadaş',hist:[]};
+  const k=byId(id)||{every:30,rel:'Arkadaş',hist:[]};FOTO=k.foto||'';
   ac(`<h3 style="margin:0 0 4px;font-size:24px">${id?'Kişiyi düzenle':'Yeni kişi'}</h3>
   <form id="kf" data-id="${id||''}">
    ${!id&&REHBER?'<button class="btn ghost" type="button" data-doldur style="width:100%;margin-top:8px">Rehberden doldur</button>':''}
+   <div class="fsec"><span id="fav">${av({...k,id:k.id||0,name:k.name||'?'})}</span><button class="btn line" type="button" data-fsec>${k.foto?'Fotoğrafı değiştir':'Fotoğraf ekle'}</button><button class="btn line" type="button" data-fkal ${k.foto?'':'hidden'}>Kaldır</button></div>
    <label for="f1">Ad *</label><input id="f1" name="name" required value="${esc(k.name)}" autocomplete="off">
    <label for="f2">Mesajlarda hitap</label><input id="f2" name="hitap" placeholder="ör. Canım annem" value="${esc(k.hitap)}">
    <div class="two"><div><label for="f3">Yakınlık</label><select id="f3" name="rel">${YAK.map(r=>`<option ${r==k.rel?'selected':''}>${r}</option>`).join('')}</select></div>
@@ -440,6 +444,10 @@ function form(id){
   setTimeout(()=>$('f1').focus(),50);
 }
 
+let FOTO='';
+const ff=Object.assign(document.createElement('input'),{type:'file',accept:'image/*',hidden:true});
+document.body.appendChild(ff);ff.addEventListener('change',async()=>{const f=ff.files[0];ff.value='';if(!f)return;FOTO=await fotoKucult(f);if(!FOTO)return bildir('Bu fotoğraf okunamadı');fotoGoster();});
+function fotoGoster(){if(!$('fav'))return;$('fav').innerHTML=av({id:0,name:($('f1').value||'?'),foto:FOTO});const b=document.querySelector('[data-fkal]');if(b)b.hidden=!FOTO;}
 let geri=null,tt;
 function bildir(m,undo){
   geri=undo||null;$('tmsg').textContent=m;$('tundo').style.display=undo?'':'none';
@@ -612,6 +620,19 @@ async function cikis(){
   yerelKaydet();kapat();syncYaz('');ciz();bildir('Çıkış yapıldı. Kişilerin hesabında duruyor.');
 }
 
+/* ---------- Kişi fotoğrafı: 96px kare, ortadan kırpılmış JPEG (bulutta az yer tutsun) ---------- */
+function fotoKucult(kaynak){
+  return new Promise(res=>{
+    if(!kaynak)return res('');
+    const url=typeof kaynak=='string'?kaynak:URL.createObjectURL(kaynak),img=new Image();
+    img.onload=()=>{try{const n=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=96;
+      c.getContext('2d').drawImage(img,(img.naturalWidth-n)/2,(img.naturalHeight-n)/2,n,n,0,0,96,96);res(c.toDataURL('image/jpeg',.78))}catch(e){res('')}
+      if(typeof kaynak!='string')URL.revokeObjectURL(url)};
+    img.onerror=()=>{res('');if(typeof kaynak!='string')URL.revokeObjectURL(url)};
+    img.src=url;
+  });
+}
+
 /* ---------- Rehberden içe aktarma: Android'de doğrudan, her cihazda .vcf dosyasıyla ---------- */
 const cihaz=/iPhone|iPad|iPod/.test(navigator.userAgent)?'ios':/Android/.test(navigator.userAgent)?'android':/Mac/.test(navigator.platform||navigator.userAgent)?'mac':'diger';
 const vf=Object.assign(document.createElement('input'),{type:'file',accept:'.vcf,text/vcard,text/x-vcard',multiple:true,hidden:true});
@@ -649,7 +670,7 @@ function vcfOku(metin){
       const ad=c.fn||c.n||c.org||'';
       let ann=c.ann||'';for(const g in c.tarih)if(/anniversary|yıldönümü/i.test(c.etiket[g]||''))ann=c.tarih[g];
       const tel=(c.tel.find(t=>t.cep)||c.tel[0]||{}).v||'';
-      if(ad||tel)out.push({name:ad||tel,phone:tel,bday:c.bday||'',anniv:ann});c=null;continue}
+      if(ad||tel)out.push({name:ad||tel,phone:tel,bday:c.bday||'',anniv:ann,foto:c.foto||''});c=null;continue}
     const i=l.indexOf(':');if(i<0)continue;
     let ad=l.slice(0,i),val=l.slice(i+1);const grup=(ad.match(/^([^.;]+)\./)||[])[1];const ana=ad.replace(/^[^.;]+\./,'').split(';')[0].toUpperCase();
     if(/ENCODING=QUOTED-PRINTABLE/i.test(ad))val=qp(val);
@@ -658,6 +679,9 @@ function vcfOku(metin){
     else if(ana=='ORG'&&!c.org)c.org=temiz(val.split(';')[0]);
     else if(ana=='TEL'){const v=val.replace(/^tel:/i,'').trim();if(v)c.tel.push({v,cep:/CELL|MOBILE|iPhone/i.test(ad)})}
     else if(ana=='BDAY')c.bday=vTarih(val);
+    else if(ana=='PHOTO'&&!c.foto){const v=val.replace(/\s+/g,'');
+      if(/^data:image\//i.test(v))c.foto=v;
+      else if(/ENCODING=(B|BASE64)|^\/9j\/|^iVBOR/i.test(ad+' '+v.slice(0,8))&&!/^https?:/i.test(v)){const tip=/PNG/i.test(ad)||/^iVBOR/.test(v)?'png':'jpeg';c.foto='data:image/'+tip+';base64,'+v}}
     else if(ana=='ANNIVERSARY'||ana=='X-ANNIVERSARY')c.ann=vTarih(val);
     else if(ana=='X-ABDATE'&&grup)c.tarih[grup]=vTarih(val);
     else if(ana=='X-ABLABEL'&&grup)c.etiket[grup]=val;
@@ -677,46 +701,55 @@ function vcfSecim(liste){
   <form id="vf" novalidate>
    <input class="search" id="vq" type="search" placeholder="İsim ara" aria-label="İsim ara">
    <div class="acts" style="margin-top:8px"><button type="button" class="btn line" data-vtum>Tümünü seç</button><button type="button" class="btn line" data-vdg>Doğum günü olanlar</button><button type="button" class="btn line" data-vhic>Temizle</button></div>
-   <div id="vl" style="margin-top:8px">${ADAY.map((x,i)=>`<label class="vr" data-ad="${esc(x.name.toLocaleLowerCase('tr'))}"><input type="checkbox" value="${i}" ${x.var?'disabled':''}><span class="mid"><span class="nm">${esc(x.name)}</span><span class="sub">${[x.phone&&esc(x.phone),x.bday&&'Doğum günü '+gun(parse(x.bday)),x.anniv&&'Yıldönümü '+gun(parse(x.anniv)),x.var&&'zaten listende'].filter(Boolean).join(' · ')||'telefon yok'}</span></span></label>`).join('')}</div>
+   <div id="vl" style="margin-top:8px">${ADAY.map((x,i)=>`<label class="vr" data-ad="${esc(x.name.toLocaleLowerCase('tr'))}"><input type="checkbox" value="${i}" ${x.var?'disabled':''}>${x.foto?`<span class="av foto"><img src="${esc(x.foto)}" alt="" loading="lazy"></span>`:''}<span class="mid"><span class="nm">${esc(x.name)}</span><span class="sub">${[x.phone&&esc(x.phone),x.bday&&'Doğum günü '+gun(parse(x.bday)),x.anniv&&'Yıldönümü '+gun(parse(x.anniv)),x.var&&(x.foto?'zaten listende, fotoğrafı eklenecek':'zaten listende')].filter(Boolean).join(' · ')||'telefon yok'}</span></span></label>`).join('')}</div>
    <label for="vs">Seçtiklerimi ne sıklıkla arayayım?</label><select id="vs">${SIK.map(([v,t])=>`<option value="${v}" ${v==30?'selected':''}>${t}</option>`).join('')}</select>
    <div class="acts" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px"><button class="btn or" type="submit" id="vb">Seçilenleri ekle (0)</button><button class="btn line" type="button" data-close>Vazgeç</button></div>
   </form>`);
+  vSay();
 }
-function vSay(){const n=document.querySelectorAll('#vl input:checked').length;$('vb').textContent='Seçilenleri ekle ('+n+')';}
-function vcfEkle(){
+function vSay(){const n=document.querySelectorAll('#vl input:checked').length,f=ADAY.some(x=>x.var&&x.foto);$('vb').textContent=n?'Seçilenleri ekle ('+n+')':f?'Fotoğrafları ekle':'Seçilenleri ekle (0)';}
+async function vcfEkle(){
   const sec=[...document.querySelectorAll('#vl input:checked')].map(c=>ADAY[+c.value]);
-  if(!sec.length)return bildir('Önce en az bir kişi seç');
+  const fotolu=ADAY.filter(x=>x.var&&x.foto);
+  if(!sec.length&&!fotolu.length)return bildir('Önce en az bir kişi seç');
+  $('vb').disabled=true;$('vb').textContent='Ekleniyor…';
+  for(const x of [...sec,...fotolu])if(x.foto&&!x.kucuk)x.kucuk=await fotoKucult(x.foto);
+  let fg=0;for(const x of fotolu){const k=K.find(k=>k.name==x.name||(telNo(x.phone)&&telNo(k.phone)==telNo(x.phone)));if(k&&!k.foto&&x.kucuk){k.foto=x.kucuk;fg++}}
   const every=+$('vs').value,once_=JSON.stringify(K),eo=ORNEK;
   if(ORNEK){K=[];ORNEK=false;}
   let id=Math.max(0,...K.map(x=>x.id)),n=0;
   for(const x of sec){
     if(K.some(k=>k.name==x.name||(telNo(x.phone)&&telNo(k.phone)==telNo(x.phone))))continue;
-    K.push({id:++id,name:x.name,hitap:x.name.split(/\s+/)[0],rel:'Arkadaş',phone:x.phone,every,hist:[],bday:x.bday,anniv:x.anniv,start:iso(add(T,-(every-1)+(n*3)%every))});n++;
+    K.push({id:++id,name:x.name,hitap:x.name.split(/\s+/)[0],rel:'Arkadaş',phone:x.phone,every,hist:[],bday:x.bday,anniv:x.anniv,foto:x.kucuk||'',start:iso(add(T,-(every-1)+(n*3)%every))});n++;
   }
   kaydet();kapat();sekme('kisiler');
-  bildir(n+' kişi eklendi',()=>{K=JSON.parse(once_);ORNEK=eo;kaydet();ciz()});
+  bildir([n&&n+' kişi eklendi',fg&&fg+' kişinin fotoğrafı eklendi'].filter(Boolean).join(' · ')||'Yeni kişi eklenmedi',()=>{K=JSON.parse(once_);ORNEK=eo;kaydet();ciz()});
 }
 $('sheet').addEventListener('input',e=>{if(e.target.id=='vq'){const q=e.target.value.trim().toLocaleLowerCase('tr');for(const l of document.querySelectorAll('#vl .vr'))l.hidden=q&&!l.dataset.ad.includes(q);}});
 $('sheet').addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#vl'))vSay();});
 
 /* ---------- Telefon rehberi (Android Chrome) ---------- */
 const REHBER='contacts' in navigator&&'select' in navigator.contacts;
+async function rehberAlan(){const a=['name','tel'];try{const v=await navigator.contacts.getProperties();if(v.includes('icon'))a.push('icon')}catch(e){}return a}
 async function rehberdenEkle(){
-  let sec;try{sec=await navigator.contacts.select(['name','tel'],{multiple:true})}catch(e){return bildir('Rehbere erişilemedi')}
+  let sec;try{sec=await navigator.contacts.select(await rehberAlan(),{multiple:true})}catch(e){return bildir('Rehbere erişilemedi')}
   if(!sec||!sec.length)return;
   if(ORNEK){K=[];ORNEK=false;}
   let n=0,id=Math.max(0,...K.map(x=>x.id));
   for(const c of sec){
     const ad=((c.name&&c.name[0])||'').trim(),tel=((c.tel&&c.tel[0])||'').trim();
-    if(!ad||K.some(k=>k.name==ad))continue;
+    const foto=c.icon&&c.icon[0]?await fotoKucult(c.icon[0]):'';
+    const var_=K.find(k=>k.name==ad);if(var_){if(foto&&!var_.foto)var_.foto=foto;continue}
+    if(!ad)continue;
     // İlk hatırlatmalar aynı güne yığılmasın diye önümüzdeki 30 güne yayılır
-    K.push({id:++id,name:ad,hitap:ad.split(/\s+/)[0],rel:'Arkadaş',phone:tel,every:30,hist:[],bday:'',anniv:'',start:iso(add(T,-29+(n*3)%30))});n++;
+    K.push({id:++id,name:ad,hitap:ad.split(/\s+/)[0],rel:'Arkadaş',phone:tel,every:30,hist:[],bday:'',anniv:'',foto,start:iso(add(T,-29+(n*3)%30))});n++;
   }
   kaydet();sekme('kisiler');
   bildir(n?n+' kişi eklendi · doğum günü ve sıklık için kişiye dokun':'Yeni kişi eklenmedi');
 }
 async function rehberdenDoldur(){
-  try{const[c]=await navigator.contacts.select(['name','tel'],{multiple:false});if(!c)return;
+  try{const[c]=await navigator.contacts.select(await rehberAlan(),{multiple:false});if(!c)return;
+    if(c.icon&&c.icon[0]){FOTO=await fotoKucult(c.icon[0]);fotoGoster();}
     if(c.name&&c.name[0]){$('f1').value=c.name[0];if(!$('f2').value)$('f2').value=c.name[0].split(/\s+/)[0];}
     if(c.tel&&c.tel[0])$('f4').value=c.tel[0];
   }catch(e){bildir('Rehbere erişilemedi')}
@@ -791,6 +824,8 @@ document.addEventListener('click',e=>{
   const d=t.dataset;
   if('rehber' in d)return rehberdenEkle();
   if('ice' in d)return iceAktar();
+  if('fsec' in d)return ff.click();
+  if('fkal' in d){FOTO='';return fotoGoster();}
   if('liste' in d)return listeAc(d.liste);
   if('gun' in d)return gunAc(+d.gun);
   if('vcf' in d)return vf.click();
@@ -841,7 +876,7 @@ $('sheet').addEventListener('submit',e=>{
   let temiz=false;if(!id&&ORNEK){K=[];ORNEK=false;temiz=true;}
   const k=byId(id)||{id:Math.max(0,...K.map(x=>x.id))+1,hist:[],start:iso(T)};
   k.name=f.get('name').trim();k.hitap=f.get('hitap').trim();k.rel=f.get('rel');k.phone=f.get('phone').trim();
-  k.every=+f.get('every');k.bday=f.get('bday')||'';k.anniv=f.get('anniv')||'';
+  k.every=+f.get('every');k.bday=f.get('bday')||'';k.anniv=f.get('anniv')||'';k.foto=FOTO||'';
   const l=f.get('last');if(l&&!(k.hist[0]&&hT(k.hist[0])==l)&&!k.hist.some(x=>hT(x)==l)){k.hist.push(l);histSirala(k);}
   if(!id)K.push(k);kaydet();ciz();detay(k.id);bildir(id?'Değişiklikler kaydedildi':k.name+' eklendi'+(temiz?' · örnek kişiler kaldırıldı':''));
 });
