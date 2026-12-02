@@ -166,8 +166,10 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
   <section id="t-kisiler" hidden>
     <h2>Kişilerim <small id="kcount"></small></h2>
     <button class="btn ghost" data-ice style="width:100%;margin-bottom:10px">Rehberden kişileri içe aktar</button>
+    <div id="kuyari"></div>
     <input class="search" id="q" type="search" placeholder="İsim ara" aria-label="İsim ara">
-    <div class="list" id="klist" style="margin-top:10px"></div>
+    <div class="chips" id="kfil" style="margin-top:10px"></div>
+    <div class="list" id="klist" style="margin-top:6px"></div>
   </section>
   <section id="t-mesaj" hidden>
     <h2>Mesaj ilhamı</h2>
@@ -182,7 +184,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
       <div class="acts">
         <button class="btn line" id="mnext">Başka öner</button>
         <button class="btn ghost" id="mcopy">Kopyala</button>
-        <a class="btn or" id="mwa" href="#" target="_blank" rel="noopener">WhatsApp'ta aç</a>
+        <a class="btn or" id="mwa" href="#" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" id="msms" href="#">SMS</a>
       </div>
     </div>
     <p class="hint" id="mhint">Metni dilediğin gibi düzenleyebilirsin; şablon yalnızca başlangıç.</p>
@@ -203,7 +205,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
 {
 const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
-const SIK=[[1,'Her gün'],[3,'3 günde bir'],[7,'Haftada bir'],[14,'2 haftada bir'],[30,'Ayda bir'],[60,'2 ayda bir'],[90,'3 ayda bir'],[180,'6 ayda bir']];
+const SIK=[[0,'Hatırlatma yok (sadece özel günler)'],[1,'Her gün'],[3,'3 günde bir'],[7,'Haftada bir'],[14,'2 haftada bir'],[30,'Ayda bir'],[60,'2 ayda bir'],[90,'3 ayda bir'],[180,'6 ayda bir']];
 const YAK=['Aile','Kardeş','Arkadaş','Komşu','İş','Öğretmen','Diğer'];
 const RENK=['#e8471f','#0f4c5c','#c98a00','#2f7d6d','#9c3d1a','#3b5bdb','#a23b72'];
 const $=id=>document.getElementById(id);
@@ -214,7 +216,7 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const diff=(a,b)=>Math.round((a-b)/864e5);
 const gun=d=>d.getDate()+' '+AY[d.getMonth()];
-const sikAd=n=>(SIK.find(s=>s[0]==n)||[0,n+' günde bir'])[1].toLocaleLowerCase('tr');
+const sikAd=n=>!n?'hatırlatma yok':(SIK.find(s=>s[0]==n)||[0,n+' günde bir'])[1].toLocaleLowerCase('tr');
 const once=n=>n==0?'bugün':n==1?'dün':n+' gün önce';
 const sonra=n=>n==0?'Bugün':n==1?'Yarın':n+' gün sonra';
 
@@ -254,6 +256,7 @@ const sureYaz=dk=>dk==null?'':dk==0?'ulaşılamadı':dk<60?dk+' dk':Math.floor(d
 
 function durum(k){
   const son=k.hist&&k.hist.length?parse(hT(k.hist[0])):null;
+  if(!k.every)return {son,gecen:son?diff(T,son):null,kalan:Infinity,due:null,yok:true};
   const due=son?add(son,k.every):k.start?add(parse(k.start),k.every):T;
   return {son,gecen:son?diff(T,son):null,kalan:diff(due,T),due};
 }
@@ -271,9 +274,11 @@ function olaylar(maks){
 const av=(k,s='')=>k.foto?`<span class="av foto" aria-hidden="true"><img src="${esc(k.foto)}" alt="" loading="lazy"></span>`:`<span class="av" style="background:${RENK[k.id%RENK.length]}${s}" aria-hidden="true">${esc(k.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toLocaleUpperCase('tr'))}</span>`;
 
 function aramaSatiri(k){
-  const s=durum(k),pct=s.son?Math.min(100,s.gecen/k.every*100):100;
-  const ne=s.kalan<0?`<b>${-s.kalan} gün gecikti</b>`:s.kalan==0?'<b>Bugün aranmalı</b>':sonra(s.kalan);
-  return `<div class="row" role="button" tabindex="0" data-open="${k.id}">${av(k)}<div class="mid"><div class="nm">${esc(k.name)}</div><div class="sub">${ne} · ${esc(sikAd(k.every))}</div><div class="sub">Son arama ${s.son?once(s.gecen):'yok'}</div><div class="bar${s.kalan<0?' over':''}"><i style="width:${pct}%"></i></div></div><button class="btn" data-ara="${k.id}">Aradım</button></div>`;
+  const s=durum(k),pct=s.yok?0:s.son?Math.min(100,s.gecen/k.every*100):100;
+  const b=sonraki(k.bday);
+  const ne=s.yok?(b?'Doğum günü '+sonra(b.gun).toLocaleLowerCase('tr'):'Sadece özel günler'):s.kalan<0?`<b>${-s.kalan} gün gecikti</b>`:s.kalan==0?'<b>Bugün aranmalı</b>':sonra(s.kalan)+' · '+esc(sikAd(k.every));
+  const son=k.hist&&k.hist[0];
+  return `<div class="row" role="button" tabindex="0" data-open="${k.id}">${av(k)}<div class="mid"><div class="nm">${esc(k.name)}</div><div class="sub">${ne}</div><div class="sub">${son&&son.tur=='mesaj'?'Son mesaj':'Son arama'} ${s.son?once(s.gecen):'yok'}</div>${s.yok?'':`<div class="bar${s.kalan<0?' over':''}"><i style="width:${pct}%"></i></div>`}</div><button class="btn" data-ara="${k.id}">Aradım</button></div>`;
 }
 function olaySatiri(e,big){
   const k=e.k,ad=k?k.name:'Yeni yıl';
@@ -313,6 +318,9 @@ function bugun(){
   h+=`<h2>Bu ay <small>${AY[T.getMonth()]}</small></h2>
   <div class="kart" style="background:var(--tealbg)"><div class="mid"><div class="nm">${say} görüşme${dk?' · '+sureYaz(dk):''}</div><div class="sub">${say?'Sevdiklerinin hatırını sormaya devam.':'Bu ay henüz görüşme kaydı yok.'}</div></div></div>
   <button class="kart" style="width:100%;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer" data-msg="${oneri.id}" data-cat="${oneri.cat}">${ANIM[oneri.cat]}<div class="mid"><div class="nm">${esc(oneri.b)}</div><div class="sub">${oneri.a}</div></div></button>`;
+  const tamEkran=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(!tamEkran&&(cihaz=='ios'||cihaz=='android')&&ls.get('hatirsor-kur')!='gizle')
+    h=`<div class="ev" style="margin-top:18px"><div class="mid"><div class="nm">Telefonuna uygulama gibi ekle</div><div class="sub">${KURMA?'Tek dokunuşla ana ekranına eklenir.':cihaz=='ios'?'Safari\'de alttaki <b>Paylaş</b> › <b>Ana Ekrana Ekle</b>. Bildirimler de ancak böyle çalışır.':'Chrome\'da sağ üstteki <b>⋮</b> › <b>Ana ekrana ekle</b>.'}</div></div>${KURMA?'<button class="btn or" data-kur>Ekle</button>':''}<button class="x" data-kurgizle aria-label="Kapat">×</button></div>`+h;
   $('t-bugun').innerHTML=h;
 }
 function listeAc(tur){
@@ -330,11 +338,46 @@ function gunAc(i){
   ${c.length?`<h2>Arama sırası</h2><div class="list">${c.map(aramaSatiri).join('')}</div>`:''}
   <div class="acts"><button class="btn line" data-close>Kapat</button></div>`);
 }
+let KF=null,KSAY=60;
 function kisiler(){
   const q=$('q').value.trim().toLocaleLowerCase('tr');
-  const l=K.filter(k=>k.name.toLocaleLowerCase('tr').includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+  const hat=K.filter(k=>k.every),yok=K.length-hat.length;
+  if(!KF)KF=hat.length&&yok?'hatir':'hepsi';
   $('kcount').textContent=K.length+' kişi';
-  $('klist').innerHTML=l.length?l.map(aramaSatiri).join(''):(K.length?'<div class="empty">Bu isimde kimse yok.</div>':'<div class="empty">Henüz kişi yok. Sağ alttaki + ile ekleyebilirsin.</div>');
+  $('kfil').innerHTML=[['hatir','Düzenli aradıklarım',hat.length],['hepsi','Hepsi',K.length],['yok','Sadece özel günler',yok]].filter(x=>x[0]=='hepsi'||x[2]).map(([v,t,n])=>`<button class="chip" data-kf="${v}" aria-pressed="${KF==v}">${t} · ${n}</button>`).join('')+(K.length>1?'<button class="chip" data-toplu>Kimleri arayayım?</button>':'');
+  // Uyarı: çok kişiye hatırlatma kurulu ve hiç aranmamışlarsa günlük liste taşar
+  const yigin=hat.filter(k=>!(k.hist&&k.hist.length)).length;
+  $('kuyari').innerHTML=yigin>40?`<div class="ev" style="margin:0 0 10px;background:var(--sun);border:0;color:#2a1a00;flex-direction:column;align-items:stretch"><div class="mid"><div class="nm">${hat.length} kişiye arama hatırlatması kurulu</div><div class="sub" style="color:#4a3500">Bu yüzden her birkaç günde onlarca kişi "aranacak" listesine düşüyor. Düzenli aramak istediklerini seç; diğerleri için sadece doğum günü ve yıldönümü hatırlatılsın.</div></div><button class="btn" data-toplu>Kimleri arayayım?</button></div>`:'';
+  let l=K.filter(k=>k.name.toLocaleLowerCase('tr').includes(q)&&(KF=='hepsi'||(KF=='hatir'?k.every:!k.every)));
+  l=KF=='hatir'?l.map(k=>[k,durum(k).kalan]).sort((a,b)=>a[1]-b[1]||a[0].name.localeCompare(b[0].name,'tr')).map(x=>x[0]):l.sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+  $('klist').innerHTML=l.length?l.slice(0,KSAY).map(aramaSatiri).join('')+(l.length>KSAY?`<button class="btn line" data-dahafazla style="width:100%">Daha fazla göster (${l.length-KSAY} kişi daha)</button>`:''):(K.length?'<div class="empty">Bu listede kimse yok.</div>':'<div class="empty">Henüz kişi yok. Sağ alttaki + ile ekleyebilirsin.</div>');
+}
+function topluSecim(){
+  const l=[...K].sort((a,b)=>(b.every?1:0)-(a.every?1:0)||a.name.localeCompare(b.name,'tr'));
+  // Kalabalık içe aktarmada sadece gerçekten aranmış ya da elle ayarlanmış olanları önceden işaretle
+  const yigin=K.filter(k=>k.every&&!(k.hist&&k.hist.length)).length>40;
+  const isaret=k=>yigin?!!(k.hist&&k.hist.length)||(k.every&&k.every!=30):!!k.every;
+  ac(`<h3 style="margin:0;font-size:24px">Kimleri düzenli arayayım?</h3>
+  <p class="sub" style="margin:4px 2px 10px">İşaretlediklerin için arama hatırlatması kurulur. İşaretlemediklerin listende kalır; onlar için sadece doğum günü ve yıldönümü hatırlatılır.</p>
+  <form id="tf" novalidate>
+   <input class="search" id="vq" type="search" placeholder="İsim ara" aria-label="İsim ara">
+   <div class="acts" style="margin-top:8px"><button type="button" class="btn line" data-thic>Hiçbirini seçme</button></div>
+   <div id="vl" style="margin-top:8px">${l.map(k=>`<label class="vr" data-ad="${esc(k.name.toLocaleLowerCase('tr'))}"><input type="checkbox" value="${k.id}" ${isaret(k)?'checked':''}>${av(k)}<span class="mid"><span class="nm">${esc(k.name)}</span><span class="sub">${k.every?esc(sikAd(k.every)):'sadece özel günler'}${k.hist&&k.hist.length?' · son arama '+once(diff(T,parse(hT(k.hist[0])))):''}</span></span></label>`).join('')}</div>
+   <label for="ts">İşaretlediklerimi ne sıklıkla arayayım?</label><select id="ts"><option value="">Her birinin kendi sıklığı kalsın</option>${SIK.filter(x=>x[0]).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>
+   <div class="acts" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px"><button class="btn or" type="submit" id="tb">Kaydet</button><button class="btn line" type="button" data-close>Vazgeç</button></div>
+  </form>`);
+  tSay();
+}
+function tSay(){const n=document.querySelectorAll('#tf #vl input:checked').length;if($('tb'))$('tb').textContent=`Kaydet · ${n} kişi düzenli`;}
+function topluKaydet(){
+  const sec=new Set([...document.querySelectorAll('#tf #vl input:checked')].map(c=>+c.value)),yeni=+$('ts').value||0,once_=JSON.stringify(K);
+  let i=0;
+  for(const k of K){
+    if(sec.has(k.id)){const ev=yeni||k.every||30;if(!k.every||!(k.hist&&k.hist.length)){k.start=iso(add(T,-(ev-1)+(i++%ev)))}k.every=ev}
+    else k.every=0;
+  }
+  kaydet();kapat();KF=sec.size?'hatir':'hepsi';KSAY=60;ciz();
+  bildir(`${sec.size} kişi düzenli aranacak, ${K.length-sec.size} kişi için sadece özel günler`,()=>{K=JSON.parse(once_);kaydet();ciz()});
 }
 
 /* ---------- Mesaj şablonları ---------- */
@@ -393,11 +436,13 @@ function mesaj(yaz=true){
 function wa(){
   const k=byId(M.cid),tel=k&&k.phone?k.phone.replace(/\D/g,'').replace(/^0/,'90'):'';
   $('mwa').href='https://wa.me/'+tel+'?text='+encodeURIComponent($('mtext').value);
+  $('msms').href='sms:'+(k&&k.phone?k.phone.replace(/[^\d+]/g,''):'')+'?&body='+encodeURIComponent($('mtext').value);
 }
 function mesajaGit(cid,cat){M.cid=cid||'';M.cat=cat||'halhatir';M.i=0;sekme('mesaj');}
 
 /* ---------- Sekmeler, sayfalar ---------- */
-let akt='bugun';
+let akt='bugun',KURMA=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();KURMA=e;if(akt=='bugun')bugun();});
 function sekme(t){
   akt=t;
   for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.t==t);
@@ -414,15 +459,16 @@ function detay(id){
   ac(`<div class="dh">${av(k)}<div><h3>${esc(k.name)}</h3><div class="sub">${esc(k.rel||'')}${k.phone?' · <span class="nowrap">'+esc(k.phone)+'</span>':''}</div></div></div>
   <div class="acts"><button class="btn" data-ara="${k.id}">Aradım</button>${k.phone?`<a class="btn ghost" data-tel="${k.id}" href="tel:${esc(k.phone.replace(/[^\d+]/g,''))}">Ara</a>`:''}<button class="btn or" data-msg="${k.id}" data-cat="${b&&b.gun==0?'dogum':a&&a.gun==0?'yildonum':'halhatir'}">Mesaj yaz</button></div>
   <div class="stats">
-   <div class="stat"><span>Son arama</span><b>${s.son?gun(s.son)+(hSaat(k.hist[0])?' '+hSaat(k.hist[0]):'')+' · '+once(s.gecen)+(k.hist[0].dk!=null?' · '+sureYaz(k.hist[0].dk):''):'Henüz yok'}</b></div>
-   <div class="stat"><span>Sıradaki arama</span><b>${s.kalan<0?(-s.kalan)+' gün gecikti':gun(s.due)}</b></div>
+   <div class="stat"><span>${k.hist&&k.hist[0]&&k.hist[0].tur=='mesaj'?'Son mesaj':'Son arama'}</span><b>${s.son?gun(s.son)+(hSaat(k.hist[0])?' '+hSaat(k.hist[0]):'')+' · '+once(s.gecen)+(k.hist[0].dk!=null?' · '+sureYaz(k.hist[0].dk):''):'Henüz yok'}</b></div>
+   <div class="stat"><span>Sıradaki arama</span><b>${s.yok?'Hatırlatma yok':s.kalan<0?(-s.kalan)+' gün gecikti':gun(s.due)}</b></div>
    <div class="stat"><span>Doğum günü</span><b>${b?gun(b.d)+' · '+sonra(b.gun).toLocaleLowerCase('tr'):'Eklenmemiş'}</b></div>
    <div class="stat"><span>Evlilik yıldönümü</span><b>${a?gun(a.d)+(a.yil?' · '+a.yil+'. yıl':''):'Eklenmemiş'}</b></div>
   </div>
+  ${k.not?`<div class="kart" style="background:var(--card);border:1px solid var(--line);margin-top:10px"><div class="mid"><div class="sub">Notlar</div><div style="white-space:pre-wrap">${esc(k.not)}</div></div></div>`:''}
   <label for="dsik">Ne sıklıkla arayayım?</label>
   <select id="dsik" data-id="${k.id}">${SIK.map(([v,t])=>`<option value="${v}" ${v==k.every?'selected':''}>${t}</option>`).join('')}</select>
-  <h2>Arama geçmişi</h2>
-  <ul class="hist">${(k.hist||[]).slice(0,10).map((h,i)=>{const d=parse(hT(h));return `<li><span><b style="font-weight:600">${gun(d)} ${d.getFullYear()}</b>${hSaat(h)?' · '+hSaat(h):''}<br><span class="sub">${once(diff(T,d))}</span></span><span class="hr"><span class="dk">${h.dk!=null?sureYaz(h.dk):'<span class="sub">süre yok</span>'}</span><button class="x" data-hsil="${k.id}:${i}" aria-label="Bu kaydı sil">×</button></span></li>`}).join('')||'<li class="sub">Kayıt yok</li>'}</ul>
+  <h2>Arama ve mesaj geçmişi</h2>
+  <ul class="hist">${(k.hist||[]).slice(0,10).map((h,i)=>{const d=parse(hT(h));return `<li><span><b style="font-weight:600">${gun(d)} ${d.getFullYear()}</b>${hSaat(h)?' · '+hSaat(h):''}<br><span class="sub">${once(diff(T,d))}</span></span><span class="hr"><span class="dk">${h.tur=='mesaj'?'Mesaj':h.dk!=null?sureYaz(h.dk):'<span class="sub">süre yok</span>'}</span><button class="x" data-hsil="${k.id}:${i}" aria-label="Bu kaydı sil">×</button></span></li>`}).join('')||'<li class="sub">Kayıt yok</li>'}</ul>
   <div class="acts"><button class="btn line" data-edit="${k.id}">Düzenle</button><button class="btn line" data-del="${k.id}">Sil</button><button class="btn line" data-close>Kapat</button></div>`);
 }
 function form(id){
@@ -438,6 +484,7 @@ function form(id){
    <label for="f5">Ne sıklıkla arayayım?</label><select id="f5" name="every">${SIK.map(([v,t])=>`<option value="${v}" ${v==k.every?'selected':''}>${t}</option>`).join('')}</select>
    <div class="two"><div><label for="f6">Doğum günü</label><input id="f6" name="bday" type="date" value="${esc(k.bday)}"></div>
    <div><label for="f7">Evlilik tarihi</label><input id="f7" name="anniv" type="date" value="${esc(k.anniv)}"></div></div>
+   <label for="f9">Notlar <span class="sub">(konuşurken hatırlamak istediklerin)</span></label><textarea id="f9" name="not" style="min-height:90px;font-size:16px" placeholder="ör. Kızı üniversiteye başladı, dizinden ameliyat oldu">${esc(k.not||'')}</textarea>
    <label for="f8">Son aradığım gün</label><input id="f8" name="last" type="date" max="${iso(T)}" value="${esc(k.hist[0]?hT(k.hist[0]):'')}">
    <div class="acts"><button class="btn or" type="submit">Kaydet</button><button class="btn line" type="button" data-close>Vazgeç</button></div>
   </form>`);
@@ -702,7 +749,7 @@ function vcfSecim(liste){
    <input class="search" id="vq" type="search" placeholder="İsim ara" aria-label="İsim ara">
    <div class="acts" style="margin-top:8px"><button type="button" class="btn line" data-vtum>Tümünü seç</button><button type="button" class="btn line" data-vdg>Doğum günü olanlar</button><button type="button" class="btn line" data-vhic>Temizle</button></div>
    <div id="vl" style="margin-top:8px">${ADAY.map((x,i)=>`<label class="vr" data-ad="${esc(x.name.toLocaleLowerCase('tr'))}"><input type="checkbox" value="${i}" ${x.var?'disabled':''}>${x.foto?`<span class="av foto"><img src="${esc(x.foto)}" alt="" loading="lazy"></span>`:''}<span class="mid"><span class="nm">${esc(x.name)}</span><span class="sub">${[x.phone&&esc(x.phone),x.bday&&'Doğum günü '+gun(parse(x.bday)),x.anniv&&'Yıldönümü '+gun(parse(x.anniv)),x.var&&(x.foto?'zaten listende, fotoğrafı eklenecek':'zaten listende')].filter(Boolean).join(' · ')||'telefon yok'}</span></span></label>`).join('')}</div>
-   <label for="vs">Seçtiklerimi ne sıklıkla arayayım?</label><select id="vs">${SIK.map(([v,t])=>`<option value="${v}" ${v==30?'selected':''}>${t}</option>`).join('')}</select>
+   <label for="vs">Seçtiklerimi ne sıklıkla arayayım?</label><select id="vs">${SIK.map(([v,t])=>`<option value="${v}" ${v==(ADAY.length>30?0:30)?'selected':''}>${t}</option>`).join('')}</select><p class="hint">Çok kişi ekliyorsan "Hatırlatma yok" seç; düzenli aramak istediklerini sonra Kişiler › <b>Kimleri arayayım?</b> ile işaretlersin.</p>
    <div class="acts" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px"><button class="btn or" type="submit" id="vb">Seçilenleri ekle (0)</button><button class="btn line" type="button" data-close>Vazgeç</button></div>
   </form>`);
   vSay();
@@ -720,13 +767,13 @@ async function vcfEkle(){
   let id=Math.max(0,...K.map(x=>x.id)),n=0;
   for(const x of sec){
     if(K.some(k=>k.name==x.name||(telNo(x.phone)&&telNo(k.phone)==telNo(x.phone))))continue;
-    K.push({id:++id,name:x.name,hitap:x.name.split(/\s+/)[0],rel:'Arkadaş',phone:x.phone,every,hist:[],bday:x.bday,anniv:x.anniv,foto:x.kucuk||'',start:iso(add(T,-(every-1)+(n*3)%every))});n++;
+    K.push({id:++id,name:x.name,hitap:x.name.split(/\s+/)[0],rel:'Arkadaş',phone:x.phone,every,hist:[],bday:x.bday,anniv:x.anniv,foto:x.kucuk||'',start:iso(add(T,every?-(every-1)+n%every:0))});n++;
   }
   kaydet();kapat();sekme('kisiler');
   bildir([n&&n+' kişi eklendi',fg&&fg+' kişinin fotoğrafı eklendi'].filter(Boolean).join(' · ')||'Yeni kişi eklenmedi',()=>{K=JSON.parse(once_);ORNEK=eo;kaydet();ciz()});
 }
 $('sheet').addEventListener('input',e=>{if(e.target.id=='vq'){const q=e.target.value.trim().toLocaleLowerCase('tr');for(const l of document.querySelectorAll('#vl .vr'))l.hidden=q&&!l.dataset.ad.includes(q);}});
-$('sheet').addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#vl'))vSay();});
+$('sheet').addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#vl'))($('tf')?tSay():vSay());});
 
 /* ---------- Telefon rehberi (Android Chrome) ---------- */
 const REHBER='contacts' in navigator&&'select' in navigator.contacts;
@@ -824,6 +871,12 @@ document.addEventListener('click',e=>{
   const d=t.dataset;
   if('rehber' in d)return rehberdenEkle();
   if('ice' in d)return iceAktar();
+  if('kf' in d){KF=d.kf;KSAY=60;return kisiler();}
+  if('toplu' in d)return topluSecim();
+  if('thic' in d){for(const c of document.querySelectorAll('#tf #vl input'))c.checked=false;return tSay();}
+  if('dahafazla' in d){KSAY+=100;return kisiler();}
+  if('kur' in d){if(KURMA){KURMA.prompt();KURMA.userChoice.finally(()=>{KURMA=null;bugun()})}return;}
+  if('kurgizle' in d){ls.set('hatirsor-kur','gizle');return bugun();}
   if('fsec' in d)return ff.click();
   if('fkal' in d){FOTO='';return fotoGoster();}
   if('liste' in d)return listeAc(d.liste);
@@ -872,11 +925,11 @@ document.addEventListener('keydown',e=>{
 $('shade').addEventListener('click',e=>{if(e.target.id=='shade')kapat()});
 $('sheet').addEventListener('change',e=>{if(e.target.id=='dsik'){const k=byId(+e.target.dataset.id);k.every=+e.target.value;kaydet();ciz();detay(k.id);}});
 $('sheet').addEventListener('submit',e=>{
-  e.preventDefault();if(e.target.id=='gf')return girisYap(e.target);if(e.target.id=='af')return aramaKaydet(e.target);if(e.target.id=='vf')return vcfEkle();if(e.target.id=='sf')return sifreKaydet();const f=new FormData(e.target),id=+e.target.dataset.id;
+  e.preventDefault();if(e.target.id=='gf')return girisYap(e.target);if(e.target.id=='af')return aramaKaydet(e.target);if(e.target.id=='vf')return vcfEkle();if(e.target.id=='tf')return topluKaydet();if(e.target.id=='sf')return sifreKaydet();const f=new FormData(e.target),id=+e.target.dataset.id;
   let temiz=false;if(!id&&ORNEK){K=[];ORNEK=false;temiz=true;}
   const k=byId(id)||{id:Math.max(0,...K.map(x=>x.id))+1,hist:[],start:iso(T)};
   k.name=f.get('name').trim();k.hitap=f.get('hitap').trim();k.rel=f.get('rel');k.phone=f.get('phone').trim();
-  k.every=+f.get('every');k.bday=f.get('bday')||'';k.anniv=f.get('anniv')||'';k.foto=FOTO||'';
+  k.every=+f.get('every');k.bday=f.get('bday')||'';k.anniv=f.get('anniv')||'';k.foto=FOTO||'';k.not=(f.get('not')||'').trim();
   const l=f.get('last');if(l&&!(k.hist[0]&&hT(k.hist[0])==l)&&!k.hist.some(x=>hT(x)==l)){k.hist.push(l);histSirala(k);}
   if(!id)K.push(k);kaydet();ciz();detay(k.id);bildir(id?'Değişiklikler kaydedildi':k.name+' eklendi'+(temiz?' · örnek kişiler kaldırıldı':''));
 });
@@ -885,6 +938,10 @@ $('q').addEventListener('input',kisiler);
 $('mto').addEventListener('change',e=>{M.cid=e.target.value?+e.target.value:'';mesaj();});
 $('mnext').addEventListener('click',()=>{M.i++;mesaj();});
 $('mtext').addEventListener('input',wa);
+// WhatsApp ya da SMS ile gönderilen mesaj da "hatır sorma" sayılır: geçmişe yazılır, sıradaki arama ileri kayar
+for(const a of ['mwa','msms'])$(a).addEventListener('click',()=>{const k=byId(M.cid);if(!k)return;const once_=JSON.stringify(K);
+  k.hist=k.hist||[];k.hist.push({t:iso(T)+'T'+saatSimdi(),tur:'mesaj'});histSirala(k);kaydet();ciz();
+  bildir(k.name+': mesaj geçmişe yazıldı',()=>{K=JSON.parse(once_);kaydet();ciz()});});
 $('mcopy').addEventListener('click',()=>{
   const ta=$('mtext');
   (navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>bildir('Mesaj kopyalandı')).catch(()=>{ta.select();bildir('Metni seçtim, kopyalayabilirsin')});

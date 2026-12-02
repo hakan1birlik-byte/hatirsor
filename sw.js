@@ -1,5 +1,5 @@
 // Hatır Sor – service worker: çevrimdışı çalışma + günlük hatırlatma bildirimi
-const SURUM = 'hatirsor-v6';
+const SURUM = 'hatirsor-v7';
 const KABUK = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png'];
 
 self.addEventListener('install', e => {
@@ -31,6 +31,7 @@ function ozet(K) {
   for (const k of K) {
     if (bugunMu(k.bday)) kutla.push(k.name + ' (doğum günü)');
     if (bugunMu(k.anniv)) kutla.push(k.name + ' (evlilik yıldönümü)');
+    if (!k.every) continue;
     const h0 = k.hist && k.hist[0]; const son = h0 ? parse(typeof h0 === 'string' ? h0 : h0.t.slice(0, 10)) : null;
     const kalan = son ? fark(new Date(son.getFullYear(), son.getMonth(), son.getDate() + k.every), T) : 0;
     if (kalan <= 0) ara.push(k.name);
