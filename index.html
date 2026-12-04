@@ -390,15 +390,15 @@ const DINLER=[['islam','İslam'],['hristiyan','Hristiyanlık'],['yahudi','Yahudi
 const dinOf=k=>k.din||'islam';
 let BENIM_DIN=ls0('hatirsor-din')||'islam',MILLI_AC=ls0('hatirsor-milli')!=='0';
 const dinGoster=d=>d==BENIM_DIN||ls0('hatirsor-tumdin')==='1'||K.some(k=>dinOf(k)==d);
-function ozelGunler(){
-  const l=[];
-  if(dinGoster('islam'))for(const[t,tur,ad,sure,cat]of ISLAMI)l.push({d:parse(t),tur,ad,sure,cat,din:'islam'});
-  if(dinGoster('yahudi'))for(const[t,ad,sure]of YAHUDI)l.push({d:parse(t),tur:'diger',ad,sure,cat:'yahudi',din:'yahudi'});
+function ozelGunler(tum){
+  const l=[],dg=d=>tum||dinGoster(d);
+  if(dg('islam'))for(const[t,tur,ad,sure,cat]of ISLAMI)l.push({d:parse(t),tur,ad,sure,cat,din:'islam'});
+  if(dg('yahudi'))for(const[t,ad,sure]of YAHUDI)l.push({d:parse(t),tur:'diger',ad,sure,cat:'yahudi',din:'yahudi'});
   for(const y of[T.getFullYear(),T.getFullYear()+1]){
     l.push({d:nPazar(y,4,2),tur:'anneler',ad:'Anneler Günü',sure:1,cat:'anneler'});
     l.push({d:nPazar(y,5,3),tur:'babalar',ad:'Babalar Günü',sure:1,cat:'babalar'});
     l.push({d:new Date(y,10,24),tur:'ogretmen',ad:'Öğretmenler Günü',sure:1,cat:'ogretmen'});
-    if(dinGoster('hristiyan')){
+    if(dg('hristiyan')){
       l.push({d:new Date(y,11,25),tur:'diger',ad:'Noel',sure:1,cat:'hristiyan',din:'hristiyan'});
       const p=paskalya(y),o=ortodoks(y);
       l.push({d:p,tur:'diger',ad:iso(p)==iso(o)?'Paskalya':'Paskalya (Katolik ve Protestan)',sure:1,cat:'hristiyan',din:'hristiyan'});
@@ -412,7 +412,9 @@ function ozelGunler(){
 const PENCERE=7; // her özel gün 1 hafta önceden geri sayımla hatırlatılır
 const yakinGunler=()=>ozelGunler().filter(g=>g.gun<=PENCERE);
 const listeliMi=g=>g.tur!='milli';
-const aktifGun=()=>yakinGunler().find(g=>listeliMi(g)&&(()=>{const l=gunListesi(g);return l.ara.length+l.mesaj.length>0})())||yakinGunler().find(listeliMi);
+// Ana kart İslami/genel günler içindir; Hristiyan ve Yahudi bayramlarının kendi kartları var
+const anaGun=g=>listeliMi(g)&&g.din!='hristiyan'&&g.din!='yahudi';
+const aktifGun=()=>yakinGunler().find(g=>anaGun(g)&&(()=>{const l=gunListesi(g);return l.ara.length+l.mesaj.length>0})())||yakinGunler().find(anaGun);
 // Kişi bazında ayarlar (eklenmemişse yakınlıktan tahmin edilir)
 const bayramTip=k=>k.bayram||(['Aile','Kardeş','Öğretmen','Komşu'].includes(k.rel)?'ara':'mesaj');
 const kandilAc=k=>k.kandil!==undefined?!!k.kandil:k.rel!='İş';
@@ -594,6 +596,7 @@ function bugun(){
   const yg=yakinGunler();
   if(yg.length)h+=`<h2>Geri sayım <small>önümüzdeki 7 gün</small></h2><div class="sayac">${yg.map(g=>`<button class="say${g.gun<=0?' bugun':''}" data-msg="" data-cat="${g.cat}" data-gad="${esc(g.ad)}"><b>${g.gun>0?g.gun:'🎉'}</b><span>${g.gun>1?'gün kaldı':g.gun==1?'yarın':g.gun==0?'bugün':(1-g.gun)+'. gün'}</span><em>${esc(g.ad)}</em></button>`).join('')}</div>`;
   const ag=aktifGun();if(ag)h+=festOzet(ag);
+  h+=dinKarti('hristiyan')+dinKarti('yahudi');
   if(T.getDay()==5||T.getDay()==4)h+=`<button class="kart" style="width:100%;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:14px;background:light-dark(#e8f3ec,#163026)" data-cumaac><span style="font-size:34px;flex:none">🕌</span><div class="mid"><div class="nm">${T.getDay()==5?'Bugün Cuma':'Yarın Cuma'}</div><div class="sub">Sevdiklerine resimli "Hayırlı Cumalar" mesajı gönder.</div></div></button>`;
   // Önümüzdeki 14 gün: noktalar özel günleri ve arama sırasını gösterir, isimler dokununca açılır
   const ev14=olaylar(13),gunler=[];
@@ -645,13 +648,18 @@ function askiCiz(bug,gec,ara){
     return`<button class="pil" role="listitem" data-open="${x.k.id}" aria-label="${esc(x.k.name)}: ${esc(t)}"><span class="ser" style="height:${Math.round(x.h)}px;background:${RENKLER[j%4]};animation-delay:${j*.08}s">${av(x.k)}</span><b>${esc(x.k.name.split(/\s+/)[0])}</b><small class="${sicak?'sicak':''}">${esc(t)}</small></button>`}).join('')}</div>`;
 }
 // Ana sayfada kısa özet; kişi listesi dokununca ayrı sayfada açılır
-function festOzet(g){
+// Hristiyan / Yahudi bayramları: ana ekranda her biri için sıradaki bayramı gösteren ayrı kart
+function dinKarti(din){
+  const g=ozelGunler(true).find(x=>x.din==din);if(!g)return'';
+  return festOzet(g,{ust:din=='hristiyan'?'✝️ Hristiyan bayramı':'🕎 Yahudi bayramı',renk:TINT[din]});
+}
+function festOzet(g,o={}){
   const l=gunListesi(g),ne=geriSayim(g).toLocaleLowerCase('tr');
   const kalanA=l.ara.filter(k=>!kutlu(k,g.key)).length,kalanM=l.mesaj.filter(k=>!kutlu(k,g.key)).length;
   const kitap=g.din=='hristiyan'?'incil':g.din=='yahudi'?'tevrat':(g.din=='islam'||['anneler','babalar'].includes(g.tur))?'kuran':'';
   const parca=[];if(l.ara.length)parca.push(`${l.ara.length-kalanA}/${l.ara.length} arandı`);if(l.mesaj.length)parca.push(`${l.mesaj.length-kalanM}/${l.mesaj.length} mesaj gönderildi`);
-  return `<div class="fest"><h3>${esc(g.ad)} · ${esc(ne)}</h3><div class="sub">${esc(gun(g.d))}${g.sure>1?' – '+esc(gun(add(g.d,g.sure-1))):''}${parca.length?' · '+parca.join(' · '):''}</div>
-   <div class="acts" style="margin-top:10px">${l.ara.length+l.mesaj.length?`<button class="btn" data-fest="${g.key}">Kişileri gör</button>`:''}${kalanM?`<button class="btn or" data-kuyruk="${g.key}">Sırayla mesaj</button>`:''}${kitap?`<button class="btn line" data-dini="${kitap}" data-etiket="${etiketOf(g)}" data-gad="${esc(g.ad)}">${kitap=='kuran'?'Ayet / hadis':kitap=='incil'?'İncil\'den ayet':'Tevrat\'tan ayet'}</button>`:''}</div></div>`;
+  return `<div class="fest"${o.renk?` style="background:${o.renk}"`:''}>${o.ust?`<div class="sub" style="font-weight:600;margin:0 0 4px">${o.ust}</div>`:''}<h3>${esc(g.ad)} · ${esc(ne)}</h3><div class="sub">${esc(gun(g.d))}${g.sure>1?' – '+esc(gun(add(g.d,g.sure-1))):''}${parca.length?' · '+parca.join(' · '):''}</div>
+   <div class="acts" style="margin-top:10px">${l.ara.length+l.mesaj.length?`<button class="btn" data-fest="${g.key}">Kişileri gör</button>`:''}${kalanM?`<button class="btn or" data-kuyruk="${g.key}">Sırayla mesaj</button>`:''}${o.ust&&!kalanM?`<button class="btn or" data-msg="" data-cat="${g.cat}" data-gad="${esc(g.ad)}">Mesaj hazırla</button>`:''}${kitap?`<button class="btn line" data-dini="${kitap}" data-etiket="${etiketOf(g)}" data-gad="${esc(g.ad)}">${kitap=='kuran'?'Ayet / hadis':kitap=='incil'?'İncil\'den ayet':'Tevrat\'tan ayet'}</button>`:''}</div></div>`;
 }
 function festKart(g){
   const l=gunListesi(g),ne=geriSayim(g).toLocaleLowerCase('tr');
@@ -881,7 +889,7 @@ const OZEL={'Yom Kipur':['{ad}, Gmar hatima tova! Yom Kipur\'da dualarının kab
  'Pesah':['{ad}, Pesah sameah! Hamursuz Bayramın kutlu olsun, sofran bereketli olsun.'],
  'Noel':['{ad}, Mutlu Noeller! Evine huzur, sofrana bereket, kalbine sevgi dolsun. 🎄','{ad}, Noel\'in kutlu olsun! Sevdiklerinle sıcacık bir bayram geçirmeni dilerim.'],
  'Paskalya':['{ad}, Paskalya Bayramın kutlu olsun! Sevdiklerinle birlikte huzurlu ve neşeli bir bayram dilerim.','{ad}, Hristos anesti! Paskalya Bayramın kutlu olsun.']};
-const gunAdiBul=cat=>{if(M.gunAd)return M.gunAd;const g=ozelGunler().find(x=>x.cat==cat);return g?g.ad:({milli:'Cumhuriyet Bayramı',anma:'anma günü',hristiyan:'Noel',yahudi:'Hanuka'})[cat]||''};
+const gunAdiBul=cat=>{if(M.gunAd)return M.gunAd;const g=ozelGunler(true).find(x=>x.cat==cat);return g?g.ad:({milli:'Cumhuriyet Bayramı',anma:'anma günü',hristiyan:'Noel',yahudi:'Hanuka'})[cat]||''};
 const M={cid:'',cat:'dogum',tone:'samimi',i:0,elle:false,kuyruk:null,gunAd:''};
 function mesaj(yaz=true){
   $('mmod').innerHTML=[['sablon','Şablonlar'],['cuma','Cuma 🌹'],['dini','Dini mesaj']].map(([v,t])=>`<button data-mmod="${v}" aria-pressed="${D.mod==v}">${t}</button>`).join('');
@@ -926,7 +934,7 @@ function mesajaGit(cid,cat,kuyruk,gunAd){
 }
 // Bayram/kandil: listedeki kişilere sırayla mesaj
 function kuyrukBaslat(key,ilk){
-  const g=ozelGunler().find(x=>x.key==key);if(!g)return;
+  const g=ozelGunler(true).find(x=>x.key==key);if(!g)return;
   const ids=gunListesi(g).mesaj.filter(k=>!kutlu(k,key)).map(k=>k.id);
   if(ilk&&!ids.includes(+ilk))ids.unshift(+ilk);if(!ids.length)return bildir('Herkese gönderilmiş');
   if(ilk){ids.splice(ids.indexOf(+ilk),1);ids.unshift(+ilk);}
@@ -1636,7 +1644,7 @@ document.addEventListener('click',e=>{
   if('fkal' in d){FOTO='';return fotoGoster();}
   if('liste' in d)return listeAc(d.liste);
   if('buay' in d)return buAyAc();
-  if(d.fest){const g=ozelGunler().find(x=>x.key==d.fest);if(g)ac(festKart(g).replace('<div class="fest">','<div class="fest" style="margin-top:0">')+'<div class="acts"><button class="btn line" data-close>Kapat</button></div>');return;}
+  if(d.fest){const g=ozelGunler(true).find(x=>x.key==d.fest);if(g)ac(festKart(g).replace('<div class="fest">','<div class="fest" style="margin-top:0">')+'<div class="acts"><button class="btn line" data-close>Kapat</button></div>');return;}
   if('gun' in d)return gunAc(+d.gun);
   if('vcf' in d)return vf.click();
   if('vtum' in d||'vdg' in d||'vhic' in d){for(const c of document.querySelectorAll('#vl input:not(:disabled)')){const x=ADAY[+c.value];c.checked='vtum' in d?!c.closest('.vr').hidden:'vdg' in d?!!(x.bday||x.anniv):false}return vSay();}
