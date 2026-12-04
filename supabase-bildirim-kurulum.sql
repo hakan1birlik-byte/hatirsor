@@ -35,6 +35,7 @@ select cron.schedule(
   $$ select net.http_post(
        url := 'https://cbbqkkqqkabnragkbpao.supabase.co/functions/v1/hatirsor-hatirlat',
        headers := '{"Content-Type":"application/json"}'::jsonb,
-       body := '{}'::jsonb
+       body := '{}'::jsonb,
+       timeout_milliseconds := 60000
      ); $$
 );

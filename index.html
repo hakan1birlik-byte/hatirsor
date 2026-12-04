@@ -225,6 +225,11 @@ select:disabled{opacity:.55}
 .say span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 .say em{display:block;font-style:normal;font-size:14px;font-weight:600;margin-top:6px;line-height:1.25}
 .say.bugun{background:var(--sun);border-color:var(--sun);color:#2a1a00}.say.bugun span{color:#2a1a00}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ctas{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:5px 5px 6px;font:inherit;color:var(--ink);cursor:pointer}
+.ctas canvas{width:100%;aspect-ratio:1;border-radius:11px;display:block}.ctas span{display:block;font-size:12.5px;margin-top:4px}
+.ctas[aria-pressed=true]{border-color:var(--or)}
+.cbig{margin-top:12px}.cbig canvas{width:100%;aspect-ratio:1;border-radius:20px;display:block;box-shadow:0 10px 26px -14px rgba(0,0,0,.45)}
 .kitaplar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .kitap{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:8px 6px 10px;font:inherit;color:var(--ink);cursor:pointer;text-align:center}
 .kitap svg{width:100%;max-width:74px;height:auto;display:block;margin:0 auto 6px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
@@ -274,6 +279,7 @@ select:disabled{opacity:.55}
     <label>Ton</label>
     <div class="seg" id="mtone"></div>
     </div>
+    <div id="cuma" hidden></div>
     <div id="dini" hidden>
       <label>Kutsal kitap</label>
       <div class="kitaplar" id="dkitap"></div>
@@ -587,7 +593,8 @@ function bugun(){
    <button class="oz" data-liste="hafta"><b>${hafta.length}</b><span>Bu hafta</span></button></div>`;
   const yg=yakinGunler();
   if(yg.length)h+=`<h2>Geri sayım <small>önümüzdeki 7 gün</small></h2><div class="sayac">${yg.map(g=>`<button class="say${g.gun<=0?' bugun':''}" data-msg="" data-cat="${g.cat}" data-gad="${esc(g.ad)}"><b>${g.gun>0?g.gun:'🎉'}</b><span>${g.gun>1?'gün kaldı':g.gun==1?'yarın':g.gun==0?'bugün':(1-g.gun)+'. gün'}</span><em>${esc(g.ad)}</em></button>`).join('')}</div>`;
-  const ag=aktifGun();if(ag)h+=festKart(ag);
+  const ag=aktifGun();if(ag)h+=festOzet(ag);
+  if(T.getDay()==5||T.getDay()==4)h+=`<button class="kart" style="width:100%;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:14px;background:light-dark(#e8f3ec,#163026)" data-cumaac><span style="font-size:34px;flex:none">🕌</span><div class="mid"><div class="nm">${T.getDay()==5?'Bugün Cuma':'Yarın Cuma'}</div><div class="sub">Sevdiklerine resimli "Hayırlı Cumalar" mesajı gönder.</div></div></button>`;
   // Önümüzdeki 14 gün: noktalar özel günleri ve arama sırasını gösterir, isimler dokununca açılır
   const ev14=olaylar(13),gunler=[];
   for(let i=0;i<14;i++){const d=add(T,i),e=ev14.filter(x=>x.gun==i).length,c=ara.filter(x=>i==0?x[1].kalan<=0:x[1].kalan==i).length;gunler.push({d,i,e,c});}
@@ -637,6 +644,15 @@ function askiCiz(bug,gec,ara){
   return `<div class="aski" role="list" aria-label="Sıradaki hatırlar">${iz}${l.map((x,j)=>{const[t,sicak]=yaz(x);
     return`<button class="pil" role="listitem" data-open="${x.k.id}" aria-label="${esc(x.k.name)}: ${esc(t)}"><span class="ser" style="height:${Math.round(x.h)}px;background:${RENKLER[j%4]};animation-delay:${j*.08}s">${av(x.k)}</span><b>${esc(x.k.name.split(/\s+/)[0])}</b><small class="${sicak?'sicak':''}">${esc(t)}</small></button>`}).join('')}</div>`;
 }
+// Ana sayfada kısa özet; kişi listesi dokununca ayrı sayfada açılır
+function festOzet(g){
+  const l=gunListesi(g),ne=geriSayim(g).toLocaleLowerCase('tr');
+  const kalanA=l.ara.filter(k=>!kutlu(k,g.key)).length,kalanM=l.mesaj.filter(k=>!kutlu(k,g.key)).length;
+  const kitap=g.din=='hristiyan'?'incil':g.din=='yahudi'?'tevrat':(g.din=='islam'||['anneler','babalar'].includes(g.tur))?'kuran':'';
+  const parca=[];if(l.ara.length)parca.push(`${l.ara.length-kalanA}/${l.ara.length} arandı`);if(l.mesaj.length)parca.push(`${l.mesaj.length-kalanM}/${l.mesaj.length} mesaj gönderildi`);
+  return `<div class="fest"><h3>${esc(g.ad)} · ${esc(ne)}</h3><div class="sub">${esc(gun(g.d))}${g.sure>1?' – '+esc(gun(add(g.d,g.sure-1))):''}${parca.length?' · '+parca.join(' · '):''}</div>
+   <div class="acts" style="margin-top:10px">${l.ara.length+l.mesaj.length?`<button class="btn" data-fest="${g.key}">Kişileri gör</button>`:''}${kalanM?`<button class="btn or" data-kuyruk="${g.key}">Sırayla mesaj</button>`:''}${kitap?`<button class="btn line" data-dini="${kitap}" data-etiket="${etiketOf(g)}" data-gad="${esc(g.ad)}">${kitap=='kuran'?'Ayet / hadis':kitap=='incil'?'İncil\'den ayet':'Tevrat\'tan ayet'}</button>`:''}</div></div>`;
+}
 function festKart(g){
   const l=gunListesi(g),ne=geriSayim(g).toLocaleLowerCase('tr');
   const bas={bayram:'Bayramda aranacaklar',diger:'Bayramda aranacaklar',anneler:'Anneler Günü\'nde aranacaklar',babalar:'Babalar Günü\'nde aranacaklar'}[g.tur]||'Aranacaklar';
@@ -649,7 +665,7 @@ function festKart(g){
   const kalanA=l.ara.filter(k=>!kutlu(k,g.key)).length,kalanM=l.mesaj.filter(k=>!kutlu(k,g.key)).length;
   const kitap=g.din=='hristiyan'?'incil':g.din=='yahudi'?'tevrat':(g.din=='islam'||['anneler','babalar'].includes(g.tur))?'kuran':'';
   let h=`<div class="fest"><h3>${esc(g.ad)} · ${esc(ne)}</h3><div class="sub">${esc(gun(g.d))}${g.sure>1?' – '+esc(gun(add(g.d,g.sure-1))):''}${dur}</div>`;
-  if(kitap)h+=`<div class="acts" style="margin-top:10px"><button class="btn line" data-dini="${kitap}" data-etiket="${etiketOf(g)}" data-gun="${esc(g.ad)}">${kitap=='kuran'?'Ayet veya hadis gönder':kitap=='incil'?'İncil\'den ayet gönder':'Tevrat\'tan ayet gönder'}</button></div>`;
+  if(kitap)h+=`<div class="acts" style="margin-top:10px"><button class="btn line" data-dini="${kitap}" data-etiket="${etiketOf(g)}" data-gad="${esc(g.ad)}">${kitap=='kuran'?'Ayet veya hadis gönder':kitap=='incil'?'İncil\'den ayet gönder':'Tevrat\'tan ayet gönder'}</button></div>`;
   if(l.ara.length)h+=`<h4>${bas}<span>${l.ara.length-kalanA}/${l.ara.length}</span></h4>${l.ara.map(araS).join('')}`;
   if(l.mesaj.length)h+=`<h4>${mbas}<span>${l.mesaj.length-kalanM}/${l.mesaj.length}</span></h4>${l.mesaj.map(mesS).join('')}
     ${kalanM?`<div class="acts"><button class="btn or" data-kuyruk="${g.key}">${kalanM} kişiye sırayla mesaj hazırla</button></div>`:''}`;
@@ -868,8 +884,9 @@ const OZEL={'Yom Kipur':['{ad}, Gmar hatima tova! Yom Kipur\'da dualarının kab
 const gunAdiBul=cat=>{if(M.gunAd)return M.gunAd;const g=ozelGunler().find(x=>x.cat==cat);return g?g.ad:({milli:'Cumhuriyet Bayramı',anma:'anma günü',hristiyan:'Noel',yahudi:'Hanuka'})[cat]||''};
 const M={cid:'',cat:'dogum',tone:'samimi',i:0,elle:false,kuyruk:null,gunAd:''};
 function mesaj(yaz=true){
-  $('mmod').innerHTML=[['sablon','Mesaj şablonları'],['dini','Dini mesaj yolla']].map(([v,t])=>`<button data-mmod="${v}" aria-pressed="${D.mod==v}">${t}</button>`).join('');
-  const dini=D.mod=='dini';$('msablon').hidden=dini;$('dini').hidden=!dini;$('maibox').hidden=dini;
+  $('mmod').innerHTML=[['sablon','Şablonlar'],['cuma','Cuma 🌹'],['dini','Dini mesaj']].map(([v,t])=>`<button data-mmod="${v}" aria-pressed="${D.mod==v}">${t}</button>`).join('');
+  const dini=D.mod=='dini',cm=D.mod=='cuma';$('msablon').hidden=dini||cm;$('dini').hidden=!dini;$('cuma').hidden=!cm;$('maibox').hidden=dini||cm;
+  if(cm){$('mto').innerHTML='<option value="">Kişi seçmeden yaz</option>'+[...K].sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(k=>`<option value="${k.id}" ${k.id==M.cid?'selected':''}>${esc(k.name)}</option>`).join('');kuyrukCiz();$('mhint').textContent='Resmin yanında gidecek yazıyı da düzenleyebilirsin.';return cumaPanel();}
   $('mto').innerHTML='<option value="">Kişi seçmeden yaz</option>'+[...K].sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(k=>`<option value="${k.id}" ${k.id==M.cid?'selected':''}>${esc(k.name)}</option>`).join('');
   if(dini){kuyrukCiz();$('mhint').textContent='Ayet ya da hadisi seçip WhatsApp\'ta gönderebilirsin. Metni dilediğin gibi düzenleyebilirsin.';return diniCiz();}
   const set=S[M.cat];if(!set[M.tone])M.tone=set.samimi?'samimi':'resmi';
@@ -1004,6 +1021,88 @@ function gunun(){const l=havuz();D.sec=l[gununIndeksi(l.length,D.kitap+D.etiket)
 function baska(){const l=havuz();D.i++;D.sec=l[(gununIndeksi(l.length,D.kitap+D.etiket)+D.i)%l.length];}
 function diniAc(kitap,etiket,gunAd){D.mod='dini';D.kitap=kitap||'';D.etiket=etiket&&etiket!='genel'?etiket:'';D.sec=null;if(gunAd!==undefined)M.gunAd=gunAd;sekme('mesaj');}
 
+/* ---------- Cuma'ya özel resimli mesajlar (resimler uygulamada çizilir) ---------- */
+const CUMA_SOZ=['Dualarınız kabul, gönlünüz huzurla dolsun.','Rabbim bu mübarek günü hayırlara vesile kılsın.','Cumanız mübarek, sofranız bereketli olsun.',
+ 'Kalbinize huzur, evinize bereket dolsun.','Bu güzel günde dualarımızda buluşalım.','Rahmetin ve bereketin üzerinize yağdığı bir Cuma dilerim.',
+ 'Gönül kapılarınız hayra, dualarınız kabule açık olsun.','Sevdiklerinizle birlikte huzurlu ve hayırlı bir Cuma dilerim.'];
+const CUMA_TASARIM=[['gece','Gece'],['sabah','Seher'],['yesil','Zümrüt'],['gul','Güller'],['lale','Lale'],['kandil','Fener']];
+const C={tasarim:'gece',soz:0};
+function camii(x,y,w,renk,g){ // cami silueti: orta kubbe, yan kubbeler, iki minare
+  g.fillStyle=renk;const s=w/600;g.save();g.translate(x,y);g.scale(s,s);
+  g.fillRect(90,-120,420,120);
+  g.beginPath();g.moveTo(170,-120);g.quadraticCurveTo(300,-330,430,-120);g.fill();
+  g.fillRect(296,-330,8,40);g.beginPath();g.arc(300,-340,9,0,7);g.fill();
+  for(const cx of[150,450]){g.beginPath();g.moveTo(cx-60,-120);g.quadraticCurveTo(cx,-215,cx+60,-120);g.fill();}
+  for(const mx of[40,560]){g.fillRect(mx-11,-400,22,400);g.fillRect(mx-18,-300,36,10);g.fillRect(mx-16,-210,32,9);
+    g.beginPath();g.moveTo(mx-13,-400);g.lineTo(mx,-470);g.lineTo(mx+13,-400);g.fill();}
+  g.restore();
+}
+function hilal(x,y,r,renk,g,arka){g.fillStyle=renk;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle=arka;g.beginPath();g.arc(x+r*.38,y-r*.12,r*.84,0,7);g.fill();}
+function yildiz(x,y,r,g){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}g.closePath();g.fill();}
+function gul(x,y,r,renk,g){g.save();g.translate(x,y);
+  for(let i=0;i<5;i++){g.fillStyle=renk[i%2];g.beginPath();g.ellipse(Math.cos(i*1.26)*r*.42,Math.sin(i*1.26)*r*.42,r*.62,r*.5,i*1.26,0,7);g.fill();}
+  g.strokeStyle='rgba(120,10,40,.45)';g.lineWidth=r*.07;for(let i=3;i>0;i--){g.beginPath();g.arc(0,0,r*.16*i,i,i+4.2);g.stroke();}g.restore();}
+function lale(x,y,h,renk,g){g.save();g.translate(x,y);g.strokeStyle='#3f7d4e';g.lineWidth=h*.05;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(h*.08,-h*.5,0,-h*.75);g.stroke();
+  g.fillStyle='#4f9a5f';g.beginPath();g.moveTo(0,-h*.12);g.quadraticCurveTo(-h*.35,-h*.35,-h*.18,-h*.6);g.quadraticCurveTo(-h*.08,-h*.3,0,-h*.12);g.fill();
+  g.fillStyle=renk;g.beginPath();g.moveTo(0,-h*.72);g.bezierCurveTo(-h*.26,-h*.75,-h*.22,-h*1.02,-h*.14,-h*1.08);g.lineTo(-h*.05,-h*.95);g.lineTo(0,-h*1.1);g.lineTo(h*.05,-h*.95);g.lineTo(h*.14,-h*1.08);g.bezierCurveTo(h*.22,-h*1.02,h*.26,-h*.75,0,-h*.72);g.fill();g.restore();}
+function fener(x,y,s,g){g.save();g.translate(x,y);g.strokeStyle='#d9b26a';g.lineWidth=3;g.beginPath();g.moveTo(0,-400);g.lineTo(0,-s*1.1);g.stroke();
+  const parl=g.createRadialGradient(0,0,4,0,0,s*1.6);parl.addColorStop(0,'rgba(255,200,90,.55)');parl.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=parl;g.beginPath();g.arc(0,0,s*1.6,0,7);g.fill();
+  g.fillStyle='#c9922f';g.beginPath();g.moveTo(-s*.5,-s*.9);g.lineTo(s*.5,-s*.9);g.lineTo(s*.25,-s*1.15);g.lineTo(-s*.25,-s*1.15);g.fill();
+  g.fillStyle='#ffd27a';g.beginPath();g.moveTo(-s*.5,-s*.9);g.quadraticCurveTo(-s*.8,0,-s*.5,s*.8);g.lineTo(s*.5,s*.8);g.quadraticCurveTo(s*.8,0,s*.5,-s*.9);g.fill();
+  g.strokeStyle='#b07a22';g.lineWidth=4;for(const xx of[-s*.2,s*.2]){g.beginPath();g.moveTo(xx,-s*.9);g.lineTo(xx,s*.8);g.stroke();}
+  g.fillStyle='#c9922f';g.fillRect(-s*.55,s*.8,s*1.1,s*.18);g.restore();}
+function desen(g,W,renk){g.strokeStyle=renk;g.lineWidth=2;const a=120;for(let y=-a;y<W+a;y+=a)for(let x=-a;x<W+a;x+=a){g.save();g.translate(x+a/2,y+a/2);for(let k=0;k<2;k++){g.rotate(Math.PI/4);g.strokeRect(-a*.28,-a*.28,a*.56,a*.56);}g.restore();}}
+function cumaCiz(cv,tas,soz,ad){
+  const W=1080,g=cv.getContext('2d');cv.width=W;cv.height=W;
+  const T={gece:{bg:['#0d1b3e','#24396b'],yazi:'#f6e7b8',alt:'#dfe6ff',cami:'#081128'},sabah:{bg:['#ffb37a','#ff7b8a'],yazi:'#ffffff',alt:'#fff4ea',cami:'rgba(90,30,50,.85)'},
+   yesil:{bg:['#0b5a45','#0f7a5c'],yazi:'#f3d98a',alt:'#e6fff4',cami:'rgba(0,0,0,.25)'},gul:{bg:['#fff3ee','#ffe1e6'],yazi:'#9b1d42',alt:'#6d3a48'},
+   lale:{bg:['#f7f4ea','#e9f3e2'],yazi:'#7a1f3d',alt:'#4b5b44'},kandil:{bg:['#2a170c','#4a2a14'],yazi:'#ffd98a',alt:'#f3e2c4'}}[tas];
+  const gr=g.createLinearGradient(0,0,0,W);gr.addColorStop(0,T.bg[0]);gr.addColorStop(1,T.bg[1]);g.fillStyle=gr;g.fillRect(0,0,W,W);
+  if(tas=='gece'){g.fillStyle='#fff';for(let i=0;i<70;i++){const x=(i*397)%W,y=(i*211)%560;g.globalAlpha=.25+((i*13)%10)/14;yildiz(x,y,3+(i%4),g);}g.globalAlpha=1;
+    hilal(840,170,70,'#f6e7b8',g,'#13244d');camii(240,W,600,T.cami,g);}
+  if(tas=='sabah'){const gs=g.createRadialGradient(540,760,10,540,760,330);gs.addColorStop(0,'rgba(255,245,200,.95)');gs.addColorStop(1,'rgba(255,245,200,0)');g.fillStyle=gs;g.fillRect(0,0,W,W);
+    g.fillStyle='#fff3c8';g.beginPath();g.arc(540,800,120,0,7);g.fill();camii(240,W,600,T.cami,g);}
+  if(tas=='yesil'){desen(g,W,'rgba(243,217,138,.18)');g.fillStyle='rgba(0,0,0,.18)';g.fillRect(80,80,W-160,W-160);g.strokeStyle='#f3d98a';g.lineWidth=4;g.strokeRect(100,100,W-200,W-200);
+    hilal(540,175,50,'#f3d98a',g,'#0d6a51');}
+  if(tas=='gul'){for(const[x,y,r]of[[90,110,90],[230,60,60],[60,280,55],[990,980,95],[850,1030,60],[1030,800,55]])gul(x,y,r,['#e0436b','#c62a55'],g);
+    g.fillStyle='#5e9c62';for(const[x,y,a]of[[300,120,.6],[140,360,1.9],[780,980,-2.4],[960,700,-1.2]]){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.ellipse(0,0,46,18,0,0,7);g.fill();g.restore();}}
+  if(tas=='lale'){[[150,W-40,300,'#d9334f'],[260,W-20,240,'#f08a24'],[880,W-30,310,'#c2185b'],[980,W-10,230,'#d9334f']].forEach(([x,y,h,r])=>lale(x,y,h,r,g));
+    g.strokeStyle='rgba(122,31,61,.25)';g.lineWidth=3;g.strokeRect(60,60,W-120,W-120);}
+  if(tas=='kandil'){fener(230,330,70,g);fener(850,260,60,g);fener(540,180,45,g);desen(g,W,'rgba(255,217,138,.06)');}
+  g.textAlign='center';g.fillStyle=T.yazi;
+  const ust=tas=='gece'||tas=='sabah'?300:tas=='kandil'?520:430;
+  if(ad){g.font='500 44px Outfit,sans-serif';g.fillStyle=T.alt;g.fillText(ad.length>26?ad.slice(0,26)+'…':ad,540,ust-150);g.fillStyle=T.yazi;}
+  g.font='700 70px Amiri,serif';g.fillText('جمعة مباركة',540,ust-60);
+  g.font='800 104px Outfit,sans-serif';g.fillText('Hayırlı Cumalar',540,ust+50);
+  g.font='400 44px Outfit,sans-serif';g.fillStyle=T.alt;
+  const sat=[];let s='';for(const w of soz.split(' ')){if(g.measureText(s+' '+w).width>760&&s){sat.push(s);s=w}else s=s?s+' '+w:w}sat.push(s);
+  sat.forEach((l,i)=>g.fillText(l,540,ust+130+i*58));
+  const imza=ls0('hatirsor-imza');if(imza){g.font='500 36px Outfit,sans-serif';g.fillText(imza,540,ust+150+sat.length*58);}
+}
+let cumaHazir=false;
+async function cumaCizHepsi(){
+  if(!cumaHazir){try{await Promise.all([document.fonts.load('700 70px Amiri'),document.fonts.load('800 104px Outfit'),document.fonts.load('400 44px Outfit')])}catch(e){}cumaHazir=true;}
+  const k=byId(M.cid),ad=k?(k.hitap||k.name):'';
+  document.querySelectorAll('#cgrid canvas').forEach(cv=>cumaCiz(cv,cv.dataset.t,CUMA_SOZ[C.soz],''));
+  cumaCiz($('cbuyuk'),C.tasarim,CUMA_SOZ[C.soz],ad);
+  $('mtext').value=(ad?ad+', ':'')+'Hayırlı Cumalar! '+CUMA_SOZ[C.soz]+' 🌹'+(ls0('hatirsor-imza')?'\n'+ls0('hatirsor-imza'):'');wa();
+}
+function cumaPanel(){
+  const cuma=T.getDay()==5,kac=(5-T.getDay()+7)%7;
+  $('cuma').innerHTML=`<p class="hint" style="margin-top:4px">${cuma?'Bugün Cuma 🌹 Bir tasarım seç, istersen sözü değiştir; resmi WhatsApp\'tan paylaş.':'Cuma\'ya '+kac+' gün var. Resimleri şimdiden hazırlayabilirsin.'}</p>
+   <label>Tasarım</label><div class="cgrid" id="cgrid">${CUMA_TASARIM.map(([t,ad])=>`<button class="ctas" data-ctas="${t}" aria-pressed="${t==C.tasarim}" aria-label="${ad}"><canvas data-t="${t}"></canvas><span>${ad}</span></button>`).join('')}</div>
+   <div class="cbig"><canvas id="cbuyuk" aria-label="Seçilen Cuma resmi"></canvas></div>
+   <div class="acts"><button class="btn line" data-csoz>Başka söz</button><button class="btn or" data-cpay>Resmi paylaş</button><button class="btn ghost" data-cindir>İndir</button></div>
+   <p class="hint">"Resmi paylaş" telefonunda paylaşım menüsünü açar; oradan WhatsApp'ı seç. Kişi seçersen adı resmin üstüne yazılır.</p>`;
+  cumaCizHepsi();
+}
+function cumaDosya(){return new Promise(r=>$('cbuyuk').toBlob(b=>r(new File([b],'hayirli-cumalar.jpg',{type:'image/jpeg'})),'image/jpeg',.92))}
+async function cumaPaylas(){
+  const f=await cumaDosya(),txt=$('mtext').value;
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return;}}catch(e){if(e&&e.name=='AbortError')return;}
+  cumaIndir(f);bildir('Bu tarayıcı doğrudan paylaşamıyor; resmi indirdim, WhatsApp\'tan ekleyebilirsin');
+}
+async function cumaIndir(f){f=f||await cumaDosya();const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);}
 /* ---------- Sekmeler, sayfalar ---------- */
 let akt='bugun',KURMA=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();KURMA=e;if(akt=='bugun')bugun();});
@@ -1537,6 +1636,7 @@ document.addEventListener('click',e=>{
   if('fkal' in d){FOTO='';return fotoGoster();}
   if('liste' in d)return listeAc(d.liste);
   if('buay' in d)return buAyAc();
+  if(d.fest){const g=ozelGunler().find(x=>x.key==d.fest);if(g)ac(festKart(g).replace('<div class="fest">','<div class="fest" style="margin-top:0">')+'<div class="acts"><button class="btn line" data-close>Kapat</button></div>');return;}
   if('gun' in d)return gunAc(+d.gun);
   if('vcf' in d)return vf.click();
   if('vtum' in d||'vdg' in d||'vhic' in d){for(const c of document.querySelectorAll('#vl input:not(:disabled)')){const x=ADAY[+c.value];c.checked='vtum' in d?!c.closest('.vr').hidden:'vdg' in d?!!(x.bday||x.anniv):false}return vSay();}
@@ -1566,6 +1666,11 @@ document.addEventListener('click',e=>{
     const eski=JSON.stringify(K);K=[];kaydet();kapat();ciz();return bildir('Tüm kişiler silindi',()=>{K=JSON.parse(eski);kaydet();ciz()});
   }
   if(d.t)return sekme(d.t);
+  if(d.ctas){C.tasarim=d.ctas;document.querySelectorAll('[data-ctas]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ctas==C.tasarim));return cumaCizHepsi();}
+  if('csoz' in d){C.soz=(C.soz+1)%CUMA_SOZ.length;return cumaCizHepsi();}
+  if('cpay' in d)return cumaPaylas();
+  if('cindir' in d)return cumaIndir();
+  if('cumaac' in d){D.mod='cuma';return sekme('mesaj');}
   if(d.mmod){D.mod=d.mmod;if(d.mmod=='dini'&&!D.kitap){D.kitap='kuran';D.sec=null;}return mesaj();}
   if(d.kitap){D.kitap=d.kitap;D.sec=null;D.i=0;if(d.kitap!='hadis'&&!['','genel'].includes(D.etiket)){}return diniCiz();}
   if(d.het!==undefined){D.etiket=d.het;gunun();return diniCiz();}
@@ -1628,8 +1733,8 @@ const noktaYaz=i=>{const n=$('nokta');if(n)[...n.children].forEach((x,j)=>x.clas
 let trayZ;document.addEventListener('scroll',e=>{const t_=e.target;if(t_.id!='tray')return;clearTimeout(trayZ);trayZ=setTimeout(()=>{trayHedef=null;noktaYaz(trayNo(t_))},120);},true);
 document.addEventListener('keydown',e=>{if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.tanit')&&(e.key=='ArrowRight'||e.key=='ArrowLeft'))trayGit(e.key=='ArrowRight'?1:-1);});
 $('q').addEventListener('input',kisiler);
-$('mto').addEventListener('change',e=>{M.cid=e.target.value?+e.target.value:'';M.kuyruk=null;if(D.mod=='dini'){$('mtext').value=pasajMetni();wa();return;}const k=byId(M.cid);if(k&&!M.elle)M.tone=['İş','Öğretmen'].includes(k.rel)?'resmi':'samimi';mesaj();});
-$('mnext').addEventListener('click',()=>{if(D.mod=='dini'){if(D.kitap){baska();diniCiz();}return;}M.i++;mesaj();});
+$('mto').addEventListener('change',e=>{M.cid=e.target.value?+e.target.value:'';M.kuyruk=null;if(D.mod=='dini'){$('mtext').value=pasajMetni();wa();return;}if(D.mod=='cuma')return cumaCizHepsi();const k=byId(M.cid);if(k&&!M.elle)M.tone=['İş','Öğretmen'].includes(k.rel)?'resmi':'samimi';mesaj();});
+$('mnext').addEventListener('click',()=>{if(D.mod=='cuma'){C.soz=(C.soz+1)%CUMA_SOZ.length;return cumaCizHepsi();}if(D.mod=='dini'){if(D.kitap){baska();diniCiz();}return;}M.i++;mesaj();});
 // Dini mesaj seçimleri
 $('dini').addEventListener('change',e=>{
   const t=e.target,v=+t.value;
