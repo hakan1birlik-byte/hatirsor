@@ -21,7 +21,7 @@
    PICTURE: the live Today list itself, under a tangerine header
    COLOUR and TYPE: tangerine dominant, deep teal support, sunflower accent; Outfit throughout
    LAYOUT: one phone-width column, bottom tab bar, sheets slide up for details */
-:root{color-scheme:light dark;
+:root{--askibg:light-dark(#fbeedc,#2a2420);--izq:light-dark(#e9d3b8,#3a3029);color-scheme:light dark;
 --side:light-dark(#ffe6db,#0b0d10);--bg:light-dark(#ffffff,#15181d);--card:light-dark(#fff6f1,#1e232a);
 --ink:light-dark(#1b2226,#f2efec);--mute:light-dark(#5d676d,#a4adb4);--line:light-dark(#f0e2da,#2a3038);
 --or:light-dark(#e8471f,#ff6a45);--orbg:light-dark(#fff0ea,#3a1e16);--teal:light-dark(#0f4c5c,#7fd1c7);--tealbg:light-dark(#e5f1f2,#173238);
@@ -162,6 +162,20 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
 @keyframes ty{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 @media(prefers-reduced-motion:reduce){.kt svg *{animation:none!important}}
 /* Sade ana sayfa */
+/* Sıradakiler: üstten sarkan renkli şeritler (uzunluk = aciliyet) */
+.aski{position:relative;display:flex;gap:10px;align-items:flex-start;margin:-6px -6px 0;padding:0 6px 14px;min-height:330px;border-radius:0 0 26px 26px;overflow:hidden;
+ background:linear-gradient(180deg,transparent,var(--askibg))}
+.aski .iz{position:absolute;font-size:18px;opacity:.12;pointer-events:none;user-select:none;z-index:0}.aski .pil{position:relative;z-index:1}
+.pil{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pil .ser{width:100%;border-radius:0 0 999px 999px;position:relative;display:flex;align-items:flex-end;justify-content:center;transform-origin:top;animation:sark .7s cubic-bezier(.2,1.4,.4,1) both;box-shadow:0 10px 18px -12px rgba(0,0,0,.35)}
+.pil .av{width:74px;height:74px;font-size:24px;margin-bottom:6px;border:4px solid rgba(255,255,255,.9);box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.pil .av.foto img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.pil b{margin-top:8px;font-size:16px;font-weight:800;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pil small{font-size:12.5px;color:var(--mute);text-align:center;line-height:1.25;margin-top:2px}
+.pil small.sicak{color:var(--or);font-weight:600}
+.pil:active .ser{filter:brightness(.95)}
+@keyframes sark{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.pil .ser{animation:none}}
 .ozet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
 .oz{border:0;border-radius:20px;padding:14px 10px 12px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;min-height:96px;border:1px solid var(--line)}
 .oz b{font-size:34px;line-height:1;font-weight:800}
@@ -537,7 +551,7 @@ function olaylar(maks){
   for(const g of ozelGunler())if(g.gun<=maks&&g.gun>=0)out.push({k:null,ad:g.ad,tur:turAd(g),cat:g.cat,d:g.d,gun:g.gun,ek:g.tur=='bayram'?(g.gun==1?'Bugün arefe':'Arefe '+gun(add(g.d,-1))):g.sure>1?g.sure+' gün':'Herkese'});
   return out.sort((a,b)=>a.gun-b.gun);
 }
-const av=(k,s='')=>k.foto?`<span class="av foto" aria-hidden="true"><img src="${esc(k.foto)}" alt="" loading="lazy"></span>`:`<span class="av" style="background:${RENK[k.id%RENK.length]}${s}" aria-hidden="true">${esc(k.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toLocaleUpperCase('tr'))}</span>`;
+const av=(k,s='')=>k.foto?`<span class="av foto" aria-hidden="true"><img src="${esc(k.foto)}" alt="" loading="lazy"></span>`:`<span class="av" style="background:${RENK[k.id%RENK.length]}${s}" aria-hidden="true">${esc(k.name.split(/\s+/).filter(w=>/^\p{L}/u.test(w)).map(w=>w[0]).join('').slice(0,2).toLocaleUpperCase('tr'))}</span>`;
 
 function aramaSatiri(k){
   const s=durum(k),pct=s.yok?0:s.son?Math.min(100,s.gecen/k.every*100):100;
@@ -566,6 +580,7 @@ function bugun(){
   const kim=new Set([...bug.map(e=>e.k.id),...gec.map(x=>x[0].id)]);
   $('hero').textContent=kim.size?`Bugün ${kim.size} kişinin hatırını sor`:'Bugün herkesin gönlü hoş';
   let h=db&&!kul&&!ORNEK?`<div class="ev" style="margin-top:18px"><div class="mid"><div class="nm">Kişilerin sadece bu telefonda</div><div class="sub">Giriş yaparsan buluta kaydedilir, telefon değişse de kaybolmaz.</div></div><button class="btn or" data-giris>Giriş yap</button></div>`:'';
+  h+=askiCiz(bug,gec,ara);
   h+=`<div class="ozet">
    <button class="oz ${gec.length?'hot':''}" data-liste="ara"><b>${gec.length}</b><span>Aranacak</span></button>
    <button class="oz ${bug.length?'sun':''}" data-liste="kutla"><b>${bug.length}</b><span>Bugün kutla</span></button>
@@ -600,6 +615,27 @@ function bugun(){
     h=`<div class="ev" style="margin-top:18px"><div class="mid"><div class="nm">Telefonuna uygulama gibi ekle</div><div class="sub">${KURMA?'Tek dokunuşla ana ekranına eklenir.':cihaz=='ios'?'Safari\'de alttaki <b>Paylaş</b> › <b>Ana Ekrana Ekle</b>. Bildirimler de ancak böyle çalışır.':'Chrome\'da sağ üstteki <b>⋮</b> › <b>Ana ekrana ekle</b>.'}</div></div>${KURMA?'<button class="btn or" data-kur>Ekle</button>':''}<button class="x" data-kurgizle aria-label="Kapat">×</button></div>`+h;
   $('t-bugun').innerHTML=h;
   rozetKontrol();
+}
+// Sıradaki en fazla 4 kişi: bugün kutlananlar, sonra en çok gecikenler, sonra yaklaşanlar
+function askiCiz(bug,gec,ara){
+  const sec=[],var_=new Set();
+  const ekle=(k,neden)=>{if(k&&!var_.has(k.id)&&sec.length<4){var_.add(k.id);sec.push({k,neden});}};
+  for(const e of bug)ekle(e.k,e.cat=='dogum'?'dogum':'yildonum');
+  [...gec].sort((a,b)=>a[1].kalan-b[1].kalan).forEach(x=>ekle(x[0],'ara'));
+  ara.filter(x=>x[0].every&&x[1].kalan>0).sort((a,b)=>a[1].kalan-b[1].kalan).forEach(x=>ekle(x[0],'yakin'));
+  if(!sec.length)return'';
+  const RENKLER=['light-dark(#cdb8e3,#5d4b78)','light-dark(#f2ab44,#9a6420)','light-dark(#f1b3bc,#8a4b56)','light-dark(#b2dde1,#3d6d72)'];
+  const IZ=['💛','📞','💬'];
+  // En acil olan en uzun şerit; diğerleri kademeli kısalır
+  const BOY=[300,245,195,150];
+  const yaz=x=>{const s=durum(x.k);if(x.neden=='dogum')return['🎂 Doğum günü',1];if(x.neden=='yildonum')return['💍 Yıldönümü',1];
+    if(x.neden=='ara')return[s.kalan<0?-s.kalan+' gün gecikti':'Bugün ara',1];return[sonra(s.kalan),0]};
+  // Şeritleri yükseklik sırasına göre değil, tasarımdaki gibi karışık dizer: 2. en uzun ortada
+  const sira=sec.length==4?[1,0,3,2]:sec.length==3?[1,0,2]:sec.length==2?[0,1]:[0];
+  const l=sira.map(r=>({...sec[r],h:BOY[r]}));
+  const iz=IZ.map((e,i)=>`<span class="iz" style="left:${[4,47,90][i]}%;bottom:${[10,4,14][i]}px" aria-hidden="true">${e}</span>`).join('');
+  return `<div class="aski" role="list" aria-label="Sıradaki hatırlar">${iz}${l.map((x,j)=>{const[t,sicak]=yaz(x);
+    return`<button class="pil" role="listitem" data-open="${x.k.id}" aria-label="${esc(x.k.name)}: ${esc(t)}"><span class="ser" style="height:${Math.round(x.h)}px;background:${RENKLER[j%4]};animation-delay:${j*.08}s">${av(x.k)}</span><b>${esc(x.k.name.split(/\s+/)[0])}</b><small class="${sicak?'sicak':''}">${esc(t)}</small></button>`}).join('')}</div>`;
 }
 function festKart(g){
   const l=gunListesi(g),ne=geriSayim(g).toLocaleLowerCase('tr');
