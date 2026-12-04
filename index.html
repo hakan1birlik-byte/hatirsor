@@ -205,6 +205,31 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 2px 5px}
 .ok-t{font-size:14px;color:var(--teal);font-weight:600;white-space:nowrap}
 .fire{color:var(--or);font-weight:600}
 /* Karne */
+.pano{display:grid;gap:12px;margin-top:14px}
+.pk-kart,.pk{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.pk-bas{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.pk-bas>b{font-size:15px}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pk{display:flex;align-items:center;gap:10px;padding:10px}.pk b{display:block;font-size:13px;line-height:1.2}.pk span{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.halka{width:62px;height:62px;flex:none}.halka text{font:700 13px Outfit,system-ui;fill:var(--ink)}
+.skor{display:flex;align-items:center;gap:12px}.skor b{font-size:15px}.skor span{display:block;font-size:12px;color:var(--mute);margin-top:4px;line-height:1.35}
+.gw{flex:none;width:132px;text-align:center;position:relative}.gosterge{width:132px;display:block}.gosterge text{font:10px Outfit,system-ui;fill:var(--mute)}.gw strong{display:block;font-size:26px;line-height:1;margin-top:-2px}
+.grafik{width:100%;height:auto;display:block}.grafik text{font:9.5px Outfit,system-ui;fill:var(--mute)}
+.lejant{display:flex;gap:10px;font-size:12px;color:var(--mute)}.lejant span{display:flex;align-items:center;gap:5px}.lejant i,.dlist i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.dilim-sat{display:flex;align-items:center;gap:14px}.dilim{width:136px;flex:none}.dbuyuk{font:700 26px Outfit,system-ui;fill:var(--ink)}.dkucuk{font:11px Outfit,system-ui;fill:var(--mute)}
+.dlist{flex:1;min-width:0}.dlist div{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 0}.dlist span{flex:1;min-width:0}.dlist b{font-weight:600}
+em.up{font-style:normal;color:var(--teal);font-weight:600}em.down{font-style:normal;color:var(--or);font-weight:600}
+.tablo{width:100%;border-collapse:collapse;font-size:13.5px}.tablo th{font-size:11px;font-weight:600;color:var(--mute);text-align:left;padding:4px 6px;text-transform:uppercase;letter-spacing:.03em}
+.tablo td{padding:8px 5px;border-top:1px solid var(--line);white-space:nowrap}.tablo td:nth-child(2){font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tablo tr.ilk td{background:var(--or);color:#fff;border-color:transparent}.tablo tr.ilk td:first-child{border-radius:10px 0 0 10px}.tablo tr.ilk td:last-child{border-radius:0 10px 10px 0}
+.mini{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:4px}.mini b{color:var(--ink);font-size:15px}
+.zaman{display:flex;overflow-x:auto;gap:0;padding:6px 0 4px;scrollbar-width:none;position:relative}
+.zaman>div{flex:0 0 96px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;font-size:12px}
+.zaman>div:before{content:"";position:absolute;top:31px;left:0;right:0;height:2px;background:var(--line)}
+.zaman i{width:14px;height:14px;border-radius:50%;background:var(--teal);border:3px solid var(--card);box-shadow:0 0 0 2px var(--teal);position:relative;margin:7px 0 8px}
+.zaman>div:first-child i{background:var(--or);box-shadow:0 0 0 2px var(--or)}
+.zt{background:var(--tealbg);color:var(--teal);border-radius:999px;padding:1px 8px;font-weight:600;white-space:nowrap}
+.zaman b{font-size:13px;line-height:1.2;padding:0 4px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.zaman span:last-child{color:var(--mute);line-height:1.2;margin-top:2px}
+@media(max-width:360px){.dilim-sat{flex-direction:column}.gw{width:110px}.gosterge{width:110px}}
 .karne{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .karne .stat b{font-size:22px;display:block;line-height:1.2}
 .cbar{display:flex;align-items:center;gap:10px;margin:8px 2px;font-size:14px}
@@ -1568,31 +1593,97 @@ function cemberAyar(){
   <div class="acts"><button class="btn ghost" data-cemata>Herkesi çemberine bağla</button><button class="btn line" data-close>Kapat</button></div>
   <p class="hint">"Herkesi çemberine bağla", kişiye özel sıklıkları kaldırıp herkese çemberinin sıklığını verir.</p>`);
 }
+/* ---------- İstatistik panosu (SVG grafikler, tema renkleriyle) ---------- */
+const PR=['var(--or)','var(--teal)','#f2a531','#8b7fd6'];
+function halka(p,renk='var(--or)',r=26,k=7){const c=2*Math.PI*r,v=Math.max(0,Math.min(100,p));
+  return`<svg viewBox="0 0 ${2*r+k+2} ${2*r+k+2}" class="halka" aria-hidden="true"><g transform="translate(${r+k/2+1},${r+k/2+1}) rotate(-90)"><circle r="${r}" fill="none" stroke="var(--line)" stroke-width="${k}"/><circle r="${r}" fill="none" stroke="${renk}" stroke-width="${k}" stroke-linecap="round" stroke-dasharray="${c*v/100} ${c}"/></g><text x="50%" y="53%" text-anchor="middle" dominant-baseline="middle">%${Math.round(v)}</text></svg>`}
+function gosterge(p){const v=Math.max(0,Math.min(100,p)),a=Math.PI*(1-v/100),x=60+40*Math.cos(a),y=62-40*Math.sin(a);
+  const yay=(s,e,renk)=>{const a1=Math.PI*(1-s/100),a2=Math.PI*(1-e/100);return`<path d="M${60+46*Math.cos(a1)} ${62-46*Math.sin(a1)} A46 46 0 0 1 ${60+46*Math.cos(a2)} ${62-46*Math.sin(a2)}" fill="none" stroke="${renk}" stroke-width="8"/>`};
+  return`<svg viewBox="0 0 120 76" class="gosterge" aria-hidden="true">${yay(0,40,'var(--teal)')}${yay(40,70,'#f2a531')}${yay(70,100,'var(--or)')}
+  <line x1="60" y1="62" x2="${x}" y2="${y}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="62" r="5" fill="var(--ink)"/>
+  <text x="8" y="74">0</text><text x="60" y="10" text-anchor="middle">50</text><text x="112" y="74" text-anchor="end">100</text></svg>`}
+const tavan=v=>Math.max(3,Math.ceil(v/3)*3);
+function cizgi(etik,seriler,yuk=150){const W=320,H=yuk,P={l:24,r:8,t:12,b:22},n=etik.length,mx=tavan(Math.max(...seriler.flatMap(s=>s.v)));
+  const X=i=>P.l+(W-P.l-P.r)*(n<2?.5:i/(n-1)),Y=v=>P.t+(H-P.t-P.b)*(1-v/mx);let g='';
+  for(let i=0;i<=3;i++){const yy=P.t+(H-P.t-P.b)*i/3;g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${P.l-5}" y="${yy+3}" text-anchor="end">${mx*(3-i)/3}</text>`}
+  etik.forEach((e,i)=>{if(n<=12||i%2==0)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${e}</text>`});
+  for(const s of seriler){const pts=s.v.map((v,i)=>[X(i),Y(v)]);
+    if(s.alan)g+=`<path d="M${pts.map(p=>p.join(' ')).join(' L')} L${X(n-1)} ${H-P.b} L${X(0)} ${H-P.b}Z" fill="${s.renk}" opacity=".18"/>`;
+    g+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${s.renk}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(!s.alan)g+=pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="var(--bg)" stroke="${s.renk}" stroke-width="2"/>`).join('');}
+  return`<svg viewBox="0 0 ${W} ${H}" class="grafik" aria-hidden="true">${g}</svg>`}
+function sutun(etik,seriler){const W=320,H=150,P={l:24,r:6,t:10,b:22},n=etik.length,m=seriler.length,mx=tavan(Math.max(...seriler.flatMap(s=>s.v))),gw=(W-P.l-P.r)/n,bw=Math.min(12,gw/(m+1.2));let g='';
+  for(let i=0;i<=3;i++){const yy=P.t+(H-P.t-P.b)*i/3;g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${P.l-5}" y="${yy+3}" text-anchor="end">${mx*(3-i)/3}</text>`}
+  etik.forEach((e,i)=>{const x0=P.l+gw*i+(gw-bw*m-2*(m-1))/2;seriler.forEach((s,j)=>{const h=(H-P.t-P.b)*s.v[i]/mx;g+=`<rect x="${x0+j*(bw+2)}" y="${H-P.b-h}" width="${bw}" height="${Math.max(h,1.5)}" rx="3" fill="${s.renk}"/>`});g+=`<text x="${P.l+gw*i+gw/2}" y="${H-6}" text-anchor="middle">${e}</text>`});
+  return`<svg viewBox="0 0 ${W} ${H}" class="grafik" aria-hidden="true">${g}</svg>`}
+function dilimHalka(dilim,ust,alt){const r=54,k=16,c=2*Math.PI*r,top=dilim.reduce((a,d)=>a+d.n,0);let o=0,g='';
+  if(top)for(const d of dilim){if(!d.n)continue;const u=c*d.n/top;g+=`<circle r="${r}" fill="none" stroke="${d.renk}" stroke-width="${k}" stroke-dasharray="${Math.max(u-3,1)} ${c}" stroke-dashoffset="${-o}"/>`;o+=u}
+  else g=`<circle r="${r}" fill="none" stroke="var(--line)" stroke-width="${k}"/>`;
+  return`<svg viewBox="0 0 140 140" class="dilim" aria-hidden="true"><g transform="translate(70,70) rotate(-90)">${g}</g><text x="70" y="70" text-anchor="middle" class="dbuyuk">${ust}</text><text x="70" y="90" text-anchor="middle" class="dkucuk">${alt}</text></svg>`}
+const lejant=l=>`<div class="lejant">${l.map(x=>`<span><i style="background:${x.renk}"></i>${x.ad}</span>`).join('')}</div>`;
+
 function karneSayfa(){
-  const kr=karne();
+  const kr=karne(),st=istat(),rz=rozetler(),dz=K.filter(k=>k.every);
+  const H=K.flatMap(k=>(k.hist||[]).map(h=>({k,h,d:hT(h)})));
+  // Üst kartlar
+  const ayA=iso(T).slice(0,7),ulasilan=new Set(H.filter(x=>x.d.startsWith(ayA)).map(x=>x.k.id)).size;
+  const ulasOran=K.length?ulasilan/K.length*100:0,rzOran=rz.filter(r=>r.var).length/rz.length*100;
+  const seriOran=dz.length?kr.seriler.length/dz.length*100:0;
+  const hb=haftaBasi(T);let aktifH=0;for(let i=0;i<8;i++)if(st.hfSay[iso(add(hb,-7*i))])aktifH++;
+  const skor=Math.round(kr.oran*.5+ulasOran*.3+aktifH/8*100*.2);
+  const kpi=[[kr.oran,PR[0],'Zamanında',`${dz.filter(k=>durum(k).kalan>=0).length}/${dz.length} kişi`],
+   [ulasOran,PR[1],'Bu ay ulaşılan',`${ulasilan}/${K.length} kişi`],
+   [rzOran,PR[2],'Rozetler',`${rz.filter(r=>r.var).length}/${rz.length}`],
+   [seriOran,PR[3],'Serisi süren',`${kr.seriler.length} kişi`]];
+  // Son 12 ay
+  const ay12=[];for(let i=11;i>=0;i--){const d=new Date(T.getFullYear(),T.getMonth()-i,1),a=iso(d).slice(0,7),l=H.filter(x=>x.d.startsWith(a));ay12.push({e:AY[d.getMonth()].slice(0,3),n:l.length,kisi:new Set(l.map(x=>x.k.id)).size})}
+  // Çemberlere göre dağılım
+  const dag=CEMBER.map(([c,ad],i)=>({ad,renk:PR[i],n:H.filter(x=>cemberi(x.k)==c).length}));
+  const top=H.length,buAyN=st.buA.n,fark=st.buA.n-st.gecA.n;
+  // En çok aranan kişiler
+  const kisi=new Map();for(const x of H){const o=kisi.get(x.k.id)||{k:x.k,n:0,dk:0,son:''};o.n++;if(x.h.dk)o.dk+=x.h.dk;if(x.d>o.son)o.son=x.d;kisi.set(x.k.id,o)}
+  const enCok=[...kisi.values()].sort((a,b)=>b.n-a.n).slice(0,5);
+  // Son 30 gün
+  const g30=[],e30=[];for(let i=29;i>=0;i--){const d=add(T,-i),s=iso(d);g30.push(H.filter(x=>x.d==s).length);e30.push(d.getDate()+'')}
+  const yak=olaylar(60).slice(0,6);
   const cem=CEMBER.map(([c,ad])=>{const l=K.filter(k=>k.every&&cemberi(k)==c);if(!l.length)return'';const z=l.filter(k=>durum(k).kalan>=0).length,o=Math.round(z/l.length*100);
     return`<div class="cbar"><span>${ad}</span><div class="bar${o<50?' over':''}"><i style="width:${o}%"></i></div><em>%${o}</em></div>`}).join('');
-  const aylar=[];for(let i=5;i>=0;i--){const d=new Date(T.getFullYear(),T.getMonth()-i,1),a=iso(d).slice(0,7);aylar.push([AY[d.getMonth()].slice(0,3),kr.tum.filter(x=>x.startsWith(a)).length]);}
-  const mx=Math.max(1,...aylar.map(x=>x[1]));
-  const ihmal=K.filter(k=>k.every).map(k=>[k,durum(k)]).filter(x=>x[1].kalan<0).sort((a,b)=>a[1].kalan-b[1].kalan).slice(0,3);
-  const st=istat(),mxH=Math.max(1,...st.hafta.map(x=>x.n)),rz=rozetler();
-  const kars=(a,b)=>a>b?`<span style="color:var(--teal)">▲ ${a-b}</span>`:a<b?`<span style="color:var(--or)">▼ ${b-a}</span>`:'<span class="sub">=</span>';
-  ac(`<h3 style="margin:0;font-size:24px">Karnem</h3>
-  <h2>Haftalık</h2><div class="karne">
-   <div class="stat"><span>Bu hafta</span><b>${st.buH.n} ${kars(st.buH.n,st.gecH.n)}</b></div>
-   <div class="stat"><span>Geçen hafta</span><b>${st.gecH.n}</b></div>
-   <div class="stat"><span>Bu hafta kişi</span><b>${st.buH.kisi}</b></div></div>
-  <div class="hafta">${st.hafta.map((w,i)=>`<div><b>${w.n}</b><i style="height:${w.n/mxH*70}%;${i==7?'':'opacity:.55'}"></i>${i==7?'Bu':w.b.getDate()+' '+AY[w.b.getMonth()].slice(0,3)}</div>`).join('')}</div>
-  <h2>Aylık</h2><div class="karne">
-   <div class="stat"><span>${st.buA.ad}</span><b>${st.buA.n} ${kars(st.buA.n,st.gecA.n)}</b></div>
-   <div class="stat"><span>${st.gecA.ad}</span><b>${st.gecA.n}</b></div>
-   <div class="stat"><span>Bu ay kişi</span><b>${st.buA.kisi}</b></div></div>
-  <h2>Rozetler <small>${rz.filter(r=>r.var).length}/${rz.length}</small></h2>
-  <div class="rozetler">${rz.map(r=>`<div class="rozet${r.var?'':' yok'}"><i>${r.ikon}</i><b>${esc(r.ad)}</b><span>${esc(r.ac)}</span></div>`).join('')}</div>
-  <h2>Son 6 ay arama</h2><div class="aylar">${aylar.map(([a,n])=>`<div><b>${n}</b><i style="height:${n/mx*80}%"></i>${a}</div>`).join('')}</div>
-  <h2>Çemberlere göre zamanında</h2>${cem||'<p class="hint">Henüz kişi yok.</p>'}
-  <h2>Seriler 🔥</h2><ul class="hist">${kr.seriler.slice(0,5).map(x=>`<li><span>${esc(x.k.name)}</span><span class="fire">${x.s.n} kez${seriMetni(x.k,x.s)?' · '+esc(seriMetni(x.k,x.s).split(' · ')[0]):''}</span></li>`).join('')||'<li class="sub">Bir kişiyi 2 kez üst üste zamanında arayınca seri başlar.</li>'}</ul>
-  ${ihmal.length?`<h2>En çok bekleyenler</h2><ul class="hist">${ihmal.map(([k,s])=>`<li><span>${esc(k.name)}</span><span class="sub">${-s.kalan} gün gecikti</span></li>`).join('')}</ul>`:''}
+  const ihmal=dz.map(k=>[k,durum(k)]).filter(x=>x[1].kalan<0).sort((a,b)=>a[1].kalan-b[1].kalan).slice(0,3);
+  const kars=(a,b)=>a>b?`<em class="up">▲ ${a-b}</em>`:a<b?`<em class="down">▼ ${b-a}</em>`:'<em>=</em>';
+  ac(`<h3 style="margin:0;font-size:24px">İstatistikler</h3><p class="sub" style="margin:2px 2px 0">Hatır sorma panon · ${gun(T)} ${T.getFullYear()}</p>
+  <div class="pano">
+   <div class="kpi">${kpi.map(([p,r,ad,alt])=>`<div class="pk">${halka(p,r)}<div><b>${ad}</b><span>${alt}</span></div></div>`).join('')}</div>
+
+   <div class="pk-kart skor"><div><b>Hatır skoru</b><span>Zamanında arama, bu ay ulaşılan kişi ve son 8 haftadaki düzenden (${aktifH}/8 hafta) hesaplanır.</span></div><div class="gw">${gosterge(skor)}<strong>${skor}</strong></div></div>
+
+   <div class="pk-kart"><div class="pk-bas"><b>Son 12 ay</b>${lejant([{ad:'Arama',renk:PR[0]},{ad:'Farklı kişi',renk:PR[1]}])}</div>
+    ${cizgi(ay12.map(x=>x.e),[{v:ay12.map(x=>x.n),renk:PR[0]},{v:ay12.map(x=>x.kisi),renk:PR[1]}])}</div>
+
+   <div class="pk-kart"><div class="pk-bas"><b>Aramaların çemberlere dağılımı</b></div>
+    <div class="dilim-sat">${dilimHalka(dag,top,'toplam arama')}<div class="dlist">${dag.map(d=>`<div><i style="background:${d.renk}"></i><span>${d.ad}</span><b>${d.n}</b></div>`).join('')}
+     <p class="sub" style="margin:6px 0 0;font-size:13px">Bu ay ${buAyN} arama ${fark>0?`<em class="up">▲ ${fark}</em>`:fark<0?`<em class="down">▼ ${-fark}</em>`:''}</p></div></div></div>
+
+   <div class="pk-kart"><div class="pk-bas"><b>En çok hatırını sorduğun kişiler</b></div>
+    ${enCok.length?`<table class="tablo"><thead><tr><th>#</th><th>Kişi</th><th>Arama</th><th>Süre</th><th>Son</th></tr></thead><tbody>${enCok.map((o,i)=>`<tr${i==0?' class="ilk"':''}><td>${i+1}</td><td>${esc(o.k.name)}</td><td>${o.n}</td><td>${o.dk?(o.dk<60?o.dk+' dk':Math.round(o.dk/60)+' sa'):'–'}</td><td>${parse(o.son).getDate()+' '+AY[parse(o.son).getMonth()].slice(0,3)}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Arama kaydettikçe burada görünür.</p>'}</div>
+
+   <div class="pk-kart"><div class="pk-bas"><b>Son 8 hafta</b>${lejant([{ad:'Arama',renk:PR[1]},{ad:'Kişi',renk:PR[2]}])}</div>
+    <div class="mini"><span>Bu hafta <b>${st.buH.n}</b> ${kars(st.buH.n,st.gecH.n)}</span><span>Geçen hafta <b>${st.gecH.n}</b></span><span>Bu hafta kişi <b>${st.buH.kisi}</b></span></div>
+    ${sutun(st.hafta.map((w,i)=>i==7?'Bu':w.b.getDate()+'/'+(w.b.getMonth()+1)),[{v:st.hafta.map(w=>w.n),renk:PR[1]},{v:st.hafta.map(w=>w.kisi),renk:PR[2]}])}</div>
+
+   <div class="pk-kart"><div class="pk-bas"><b>Son 30 gün</b><span class="sub" style="font-size:13px">günlük arama</span></div>
+    ${cizgi(e30.map((e,i)=>i%5==4||i==29?e:''),[{v:g30,renk:PR[3],alan:true}],120)}</div>
+
+   ${yak.length?`<div class="pk-kart"><div class="pk-bas"><b>Yaklaşan günler</b><span class="sub" style="font-size:13px">60 gün</span></div>
+    <div class="zaman">${yak.map(o=>`<div><span class="zt">${o.gun==0?'Bugün':o.gun==1?'Yarın':gun(o.d)}</span><i></i><b>${esc(o.k?o.k.name:o.ad||o.ek)}</b><span>${esc(o.k?o.tur:o.tur)}</span></div>`).join('')}</div></div>`:''}
+
+   <div class="pk-kart"><div class="pk-bas"><b>Çemberlere göre zamanında</b></div>${cem||'<p class="hint">Henüz kişi yok.</p>'}</div>
+
+   <div class="pk-kart"><div class="pk-bas"><b>Rozetler</b><span class="sub" style="font-size:13px">${rz.filter(r=>r.var).length}/${rz.length}</span></div>
+    <div class="rozetler">${rz.map(r=>`<div class="rozet${r.var?'':' yok'}"><i>${r.ikon}</i><b>${esc(r.ad)}</b><span>${esc(r.ac)}</span></div>`).join('')}</div></div>
+
+   <div class="pk-kart"><div class="pk-bas"><b>Seriler 🔥</b></div><ul class="hist">${kr.seriler.slice(0,5).map(x=>`<li><span>${esc(x.k.name)}</span><span class="fire">${x.s.n} kez${seriMetni(x.k,x.s)?' · '+esc(seriMetni(x.k,x.s).split(' · ')[0]):''}</span></li>`).join('')||'<li class="sub">Bir kişiyi 2 kez üst üste zamanında arayınca seri başlar.</li>'}</ul>
+    ${ihmal.length?`<div class="pk-bas" style="margin-top:12px"><b>En çok bekleyenler</b></div><ul class="hist">${ihmal.map(([k,s])=>`<li><span>${esc(k.name)}</span><span class="sub">${-s.kalan} gün gecikti</span></li>`).join('')}</ul>`:''}</div>
+  </div>
   <div class="acts"><button class="btn line" data-close>Kapat</button></div>`);
 }
 function ayarlar(){
