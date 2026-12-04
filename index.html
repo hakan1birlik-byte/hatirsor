@@ -677,7 +677,7 @@ function tanitim(){
   const S=[
    {tb:TINT.halhatir,b:'Sevdiklerini ekle',p:'Rehberinden seç ya da elle ekle. Kimi ne sıklıkla aramak istediğine sen karar verirsin; geri kalanlar için sadece doğum günü ve yıldönümü hatırlatılır.',
     svg:`<svg viewBox="0 0 300 150">${av_(70,60,'#e8471f','AN',0)}${av_(120,48,'#0f4c5c','BA',.25)}${av_(170,60,'#2f7d6d','ZE',.5)}${av_(220,48,'#c98a00','MU',.75)}<rect x="60" y="96" width="180" height="30" rx="15" fill="#e8471f"/><text x="150" y="116" text-anchor="middle" font-size="14" font-weight="600" fill="#fff" font-family="Outfit,sans-serif">Rehberden içe aktar</text></svg>`},
-   {tb:TINT.yildonum,b:'Zamanı gelince sana hatırlatır',p:'Her sabah 09:00\'da o gün kimi araman, kimin doğum günü ya da yıldönümü olduğu telefonuna bildirim olarak gelir. Bildirimi bir kez açman yeter; uygulama kapalıyken de çalışır.',
+   {tb:TINT.yildonum,b:'Zamanı gelince sana hatırlatır',p:'09:00–21:00 arası 2 saatte bir, kimi araman gerektiği, kimin doğum günü ya da yıldönümü olduğu telefonuna bildirim olarak gelir. Aradıkça hatırlatma susar. Bildirimi bir kez açman yeter; uygulama kapalıyken de çalışır.',
     svg:`<svg viewBox="0 0 300 150"><g class="a-wg" style="transform-origin:150px 40px"><path d="M150 24c-17 0-28 13-28 30v20l-8 12h72l-8-12V54c0-17-11-30-28-30z" fill="#ffc21a"/><circle cx="150" cy="94" r="8" fill="#e0a800"/></g><g class="a-yz"><rect x="40" y="108" width="220" height="34" rx="12" fill="#fff" stroke="#f0e2da"/><circle cx="60" cy="125" r="8" fill="#e8471f"/><text x="76" y="122" font-size="11" font-weight="700" fill="#1b2226" font-family="Outfit,sans-serif">Hatır Sor · 09:00</text><text x="76" y="136" font-size="10.5" fill="#5d676d" font-family="Outfit,sans-serif">Bugün: annenin doğum günü, 2 arama</text></g></svg>`},
    {tb:TINT.dogum,b:'Ne yazacağını bilemezsen',p:'Doğum günü, bayram, geçmiş olsun, başsağlığı… Konuya ve tona göre hazır mesajlar; beğendiğini düzenleyip WhatsApp ya da SMS ile gönderirsin.',
     svg:`<svg viewBox="0 0 300 150"><g class="a-yz"><rect x="30" y="22" width="170" height="54" rx="16" fill="#fff" stroke="#f0e2da"/><text x="46" y="45" font-size="12" fill="#1b2226" font-family="Outfit,sans-serif">Canım, doğum günün</text><text x="46" y="62" font-size="12" fill="#1b2226" font-family="Outfit,sans-serif">kutlu olsun! İyi ki varsın</text></g><rect x="150" y="90" width="120" height="42" rx="16" fill="#25d366"/><circle class="a-tw" cx="186" cy="111" r="5" fill="#fff"/><circle class="a-tw" style="animation-delay:.3s" cx="210" cy="111" r="5" fill="#fff"/><circle class="a-tw" style="animation-delay:.6s" cx="234" cy="111" r="5" fill="#fff"/><g transform="translate(40 86) scale(.75)">${ANIM.dogum.replace(/<\/?svg[^>]*>/g,'')}</g></svg>`},
@@ -1284,7 +1284,7 @@ const gYaz=(m,ek='')=>{$('gh').textContent=m;$('gek').innerHTML=ek};
 const tekrarBtn='<button class="btn ghost" type="button" data-tekrar>Onay e-postasını tekrar gönder</button>';
 function hataMetni(m){
   if(/rate limit|too many|security purposes|after \d+ seconds/i.test(m))return 'Kısa sürede çok deneme yapıldı. Birkaç dakika bekleyip tekrar dene.';
-  if(/not authorized|sending|smtp|confirmation email|recovery email/i.test(m))return 'E-posta gönderilemedi. Sorun Supabase\'in e-posta ayarında; hesabın yine de oluşmuş olabilir, birazdan giriş yapmayı dene.';
+  if(/not authorized|sending|smtp|confirmation email|recovery email/i.test(m))return 'Onay e-postası şu an gönderilemiyor, bu yüzden hesap açılamadı. Sorun bizde, senin bilgilerinde değil; biraz sonra aynı bilgilerle tekrar dene.';
   if(/invalid login|invalid credentials/i.test(m))return 'E-posta ya da şifre hatalı.';
   if(/not confirmed/i.test(m))return 'E-postan henüz onaylanmamış. Gelen kutunu (ve Spam/Gereksiz klasörünü) kontrol et.';
   if(/registered|already exists/i.test(m))return 'Bu e-postayla zaten hesap var, giriş yap.';
@@ -1486,7 +1486,7 @@ async function bildirimKur(){
   const r=await navigator.serviceWorker.ready;
   if('periodicSync' in r){try{const s=await navigator.permissions.query({name:'periodic-background-sync'});if(s.state=='granted')await r.periodicSync.register('hatirsor-gunluk',{minInterval:12*3600e3})}catch(e){}}
 }
-/* Sabah 09:00 bildirimi: Supabase'deki hatirsor-hatirlat fonksiyonu her sabah Web Push gönderir */
+/* Hatırlatma bildirimi: Supabase'deki hatirsor-hatirlat fonksiyonu 09:00–21:00 arası 2 saatte bir Web Push gönderir */
 const FN_URL=SB_URL+'/functions/v1/hatirsor-hatirlat';
 const u8=b=>{const r=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 let PUSH=null;
@@ -1496,8 +1496,8 @@ async function pushDurum(){
   return PUSH;
 }
 async function pushAc(){
-  if(!kul)return bildir('Sabah bildirimi için önce giriş yap');
-  if(!('PushManager' in window)||!('serviceWorker' in navigator))return bildir(cihaz=='ios'?'Önce Safari\'de Paylaş › Ana Ekrana Ekle ile kur, oradan aç':'Bu tarayıcı sabah bildirimini desteklemiyor');
+  if(!kul)return bildir('Bildirim için önce giriş yap');
+  if(!('PushManager' in window)||!('serviceWorker' in navigator))return bildir(cihaz=='ios'?'Önce Safari\'de Paylaş › Ana Ekrana Ekle ile kur, oradan aç':'Bu tarayıcı bildirimi desteklemiyor');
   try{
     if(Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){ayarlar();return bildir('Bildirim izni verilmedi');}}
     await bildirimKur();
@@ -1505,8 +1505,8 @@ async function pushAc(){
     if(!sb){const j=await (await fetch(FN_URL,{headers:{apikey:SB_KEY}})).json();if(!j.publicKey)throw new Error(j.hata||'sunucu yanıt vermedi');
       sb=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(j.publicKey)});}
     const {error}=await db.from('hatirsor_push').upsert({endpoint:sb.endpoint,user_id:kul.id});if(error)throw error;
-    PUSH=sb.endpoint;bildir('Sabah bildirimi açık: her gün 09:00');
-  }catch(e){bildir('Sabah bildirimi açılamadı: '+(e.message||e))}
+    PUSH=sb.endpoint;bildir('Bildirim açık: 09:00–21:00 arası 2 saatte bir');
+  }catch(e){bildir('Bildirim açılamadı: '+(e.message||e))}
   ayarlar();
 }
 async function pushKapat(){
@@ -1594,8 +1594,8 @@ function ayarlar(){
    :iz=='yok'?'<p>Bu tarayıcıda bildirim yok. iPhone\'da önce Safari\'de Paylaş › Ana Ekrana Ekle ile kur, uygulamayı oradan açıp tekrar dene.</p>'
    :'<button class="btn or" data-bizin>Bildirimleri aç</button>';
   ac(`<h3 style="margin:0;font-size:24px">Ayarlar</h3><div class="set">
-   <p style="margin-top:10px">Sabah bildirimi: uygulama kapalıyken de her gün <b>09:00</b>'da o günün aramalarını ve özel günlerini telefonuna gönderir.</p>
-   ${!kul?'<p>Bunun için önce aşağıdan giriş yap.</p>':PUSH?'<button class="btn ghost" data-pdeneme>Açık · deneme bildirimi gönder</button><button class="btn line" data-pkapat>Sabah bildirimini kapat</button>':!('PushManager' in window)?'<p>'+(cihaz=='ios'?'iPhone\'da önce Safari\'de Paylaş › <b>Ana Ekrana Ekle</b> ile kur, uygulamayı ana ekrandan açıp buraya dön.':'Bu tarayıcı sabah bildirimini desteklemiyor; Chrome ile açmayı dene.')+'</p>':'<button class="btn or" data-pac>Her sabah 09:00 bildirim al</button>'}
+   <p style="margin-top:10px">Hatırlatma bildirimi: uygulama kapalıyken de <b>09:00–21:00</b> arası <b>2 saatte bir</b>, bekleyen aramaların ve o günün özel günleri varsa telefonuna gönderir. Bekleyen yoksa rahatsız etmez.</p>
+   ${!kul?'<p>Bunun için önce aşağıdan giriş yap.</p>':PUSH?'<button class="btn ghost" data-pdeneme>Açık · deneme bildirimi gönder</button><button class="btn line" data-pkapat>Bildirimi kapat</button>':!('PushManager' in window)?'<p>'+(cihaz=='ios'?'iPhone\'da önce Safari\'de Paylaş › <b>Ana Ekrana Ekle</b> ile kur, uygulamayı ana ekrandan açıp buraya dön.':'Bu tarayıcı bildirimi desteklemiyor; Chrome ile açmayı dene.')+'</p>':'<button class="btn or" data-pac>2 saatte bir hatırlatma al</button>'}
    ${iz=='granted'?'<button class="btn line" data-bdeneme>Şimdiki özeti göster</button>':iz=='denied'?'<p>Bildirim izni kapalı. Telefonun Ayarlar bölümünden Hatır Sor için bildirimlere izin verebilirsin.</p>':''}
    <p style="margin-top:10px">Takvim: doğum günleri ve yıldönümleri telefonunun takvimine her yıl tekrar eden, sabah 09:00 uyarılı etkinlik olarak eklenir.</p>
    <button class="btn" data-ics>Takvime aktar</button>
@@ -1656,7 +1656,7 @@ document.addEventListener('click',e=>{
   if('bdeneme' in d){swMesaj('deneme');return bildir('Özet bildirimi gönderildi');}
   if('pac' in d)return pushAc();
   if('pdeneme' in d)return pushDeneme();
-  if('pkapat' in d){return pushKapat().then(()=>{bildir('Sabah bildirimi kapatıldı');ayarlar()});}
+  if('pkapat' in d){return pushKapat().then(()=>{bildir('Bildirim kapatıldı');ayarlar()});}
   if('ics' in d)return takvim();
   if('yedek' in d)return yedekAl();
   if('yukle' in d)return yf.click();

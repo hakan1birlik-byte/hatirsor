@@ -1,5 +1,5 @@
-// Hatır Sor – günlük hatırlatma (Supabase Edge Function)
-// Her sabah zamanlayıcı (pg_cron) çağırır; bildirime izin veren herkese o günün özetini Web Push ile yollar.
+// Hatır Sor – hatırlatma (Supabase Edge Function)
+// Zamanlayıcı (pg_cron) 09:00–21:00 (Türkiye) arası 2 saatte bir çağırır; bekleyen araması ya da özel günü olan herkese Web Push yollar.
 // Ek kütüphane yok: VAPID imzası WebCrypto ile atılır, anahtar çifti ilk çalışmada üretilip veritabanında saklanır.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -88,11 +88,14 @@ Deno.serve(async (req) => {
       return json({ durum: st });
     }
 
-    // Günlük gönderim (zamanlayıcı). Her abonelik günde en çok bir kez bildirim alır.
+    // 2 saatte bir gönderim (zamanlayıcı). Yalnızca 09:00–21:59 arası; bir abonelik 2 saatte en çok bir bildirim alır.
     const bugun = bugunIst();
-    const { data: subs, error } = await db.from("hatirsor_push").select("endpoint,user_id,son_gonderim");
+    const saat = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", hour12: false }).format(new Date()));
+    if (saat < 9 || saat > 21) return json({ bugun, saat, atlandi: "gece saati" });
+    const simdi = Date.now();
+    const { data: subs, error } = await db.from("hatirsor_push").select("endpoint,user_id,son_gonderim_at");
     if (error) throw error;
-    const bekleyen = (subs || []).filter((s) => s.son_gonderim !== bugun);
+    const bekleyen = (subs || []).filter((s) => !s.son_gonderim_at || simdi - Date.parse(s.son_gonderim_at) > 110 * 60 * 1000);
     const kullanicilar = [...new Set(bekleyen.map((s) => s.user_id))];
     const listeler = new Map<string, unknown[]>();
     if (kullanicilar.length) {
@@ -105,10 +108,10 @@ Deno.serve(async (req) => {
       if (!o.ara && !o.kutla) { bos++; continue; }
       const st = await gonder(s.endpoint);
       if (st === 404 || st === 410) { await db.from("hatirsor_push").delete().eq("endpoint", s.endpoint); silinen++; }
-      else if (st >= 200 && st < 300) { await db.from("hatirsor_push").update({ son_gonderim: bugun }).eq("endpoint", s.endpoint); giden++; }
+      else if (st >= 200 && st < 300) { await db.from("hatirsor_push").update({ son_gonderim: bugun, son_gonderim_at: new Date().toISOString() }).eq("endpoint", s.endpoint); giden++; }
       else hata++;
     }
-    return json({ bugun, abonelik: subs?.length || 0, giden, bos, silinen, hata });
+    return json({ bugun, saat, abonelik: subs?.length || 0, giden, bos, silinen, hata });
   } catch (e) {
     return json({ hata: String((e as Error).message || e) }, 500);
   }

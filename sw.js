@@ -1,5 +1,5 @@
 // Hatır Sor – service worker: çevrimdışı çalışma + günlük hatırlatma bildirimi
-const SURUM = 'hatirsor-v15';
+const SURUM = 'hatirsor-v16';
 const KABUK = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png'];
 
 self.addEventListener('install', e => {
@@ -72,7 +72,7 @@ async function bildirimGoster(zorla) {
   await c.put('son-bildirim', new Response(bugun));
 }
 
-// Sunucudan gelen sabah bildirimi (içeriksiz): özeti telefondaki kayıtlı veriden çıkarır, her zaman bir bildirim gösterir
+// Sunucudan gelen hatırlatma bildirimi (içeriksiz): özeti telefondaki kayıtlı veriden çıkarır, her zaman bir bildirim gösterir
 self.addEventListener('push', e => {
   e.waitUntil((async () => {
     let govde = 'Bugün hatırını soracakların var. Açıp bakmak ister misin?';
