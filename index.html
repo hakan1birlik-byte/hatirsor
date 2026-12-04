@@ -35,12 +35,12 @@ header{background:var(--head);color:#fff;padding:calc(22px + env(safe-area-inset
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
 .gear{margin-left:auto;height:44px;padding:0 14px 0 11px;border-radius:999px;border:1.5px solid #ffffff55;background:#ffffff1f;color:#fff;display:flex;align-items:center;gap:7px;cursor:pointer;font:600 15px Outfit,system-ui;transition:background .15s}
 .gear:hover{background:#ffffff33}.gear svg{width:22px;height:22px;flex:none;transition:transform .5s}.gear:hover svg{transform:rotate(60deg)}
-.cikisB{margin-left:8px;height:44px;padding:0 15px 0 12px;border-radius:999px;border:0;background:linear-gradient(135deg,#ff7a45,#e8471f 55%,#c2185b);color:#fff;display:flex;align-items:center;gap:7px;cursor:pointer;font:600 15px Outfit,system-ui;box-shadow:0 4px 14px #e8471f66,inset 0 1px 0 #ffffff55;position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s}
+.cikisB{margin-left:8px;height:44px;padding:0 15px 0 12px;border-radius:999px;border:0;background:linear-gradient(135deg,#3b1d4a,#1f1430 60%,#12101c);color:#fff;border:1.5px solid #ffffff40;display:flex;align-items:center;gap:7px;cursor:pointer;font:600 15px Outfit,system-ui;box-shadow:0 6px 16px #00000055,inset 0 1px 0 #ffffff30;position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s}
 .cikisB[hidden]{display:none}
 .cikisB::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);transform:skewX(-20deg);animation:parla 3.5s ease-in-out infinite}
 @keyframes parla{0%,70%{left:-60%}100%{left:130%}}
 .cikisB svg{width:21px;height:21px;flex:none}.cikisB svg .ok{transition:transform .25s}
-.cikisB:hover{transform:translateY(-1px);box-shadow:0 6px 18px #e8471f88,inset 0 1px 0 #ffffff55}.cikisB:hover svg .ok{transform:translateX(-3px)}
+.cikisB svg{color:#ffd166}.cikisB:hover{transform:translateY(-1px);box-shadow:0 8px 20px #00000066,inset 0 1px 0 #ffffff40}.cikisB:hover svg .ok{transform:translateX(3px)}
 .cikisB:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){.cikisB::after{animation:none;display:none}}
 @media(max-width:430px){.gear span{display:none}.gear{padding:0 11px}}
@@ -287,7 +287,7 @@ select:disabled{opacity:.55}
 <header>
   <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 8h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H17l-8 7v-7H6a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="#fff"/><path d="M20 26s-7-4.3-7-8.6A3.6 3.6 0 0 1 20 15a3.6 3.6 0 0 1 7 2.4C27 21.7 20 26 20 26z" fill="#e8471f"/></svg><div class="btxt"><span>Hatır Sor</span><span class="bdate"><span id="today"></span><span id="sync"></span></span></div>
   <button class="gear" id="ayar" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M10.3 2.6h3.4l.6 2.7c.6.2 1.2.5 1.7.9l2.6-.9 1.7 2.9-2 1.9c.1.6.1 1.2 0 1.8l2 1.9-1.7 2.9-2.6-.9c-.5.4-1.1.7-1.7.9l-.6 2.7h-3.4l-.6-2.7c-.6-.2-1.2-.5-1.7-.9l-2.6.9-1.7-2.9 2-1.9a5.6 5.6 0 0 1 0-1.8l-2-1.9 1.7-2.9 2.6.9c.5-.4 1.1-.7 1.7-.9z"/><circle cx="12" cy="12" r="3"/></svg><span>Ayarlar</span></button>
-  <button class="cikisB" id="cikisB" hidden aria-label="Çıkış yap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path class="ok" d="M10 16l-4-4 4-4M6 12h9"/></svg><span>Çıkış</span></button></div>
+  <button class="cikisB" id="cikisB" hidden aria-label="Çıkış yap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path class="ok" d="M14 8l4 4-4 4M18 12H9"/></svg><span>Çıkış</span></button></div>
   <h1 id="hero">Bugün kimin hatırını soracaksın?</h1>
   <div class="note" id="note" hidden>Şu an örnek kişileri görüyorsun. Ayarlar'dan silip kendi kişilerini ekleyebilirsin.</div>
 </header>
