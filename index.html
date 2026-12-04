@@ -1860,7 +1860,8 @@ $('mcopy').addEventListener('click',()=>{
 $('tundo').addEventListener('click',()=>{if(geri)geri();geri=null;$('toast').classList.remove('on');});
 ciz();yerelKaydet();oturumBaslat();setTimeout(aramaDonus,600);
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('sw.js').then(()=>{
+  {let yenilendi=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(yenilendi||!window.__swVardi)return;yenilendi=true;location.reload()});window.__swVardi=!!navigator.serviceWorker.controller;}
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});
     if('Notification' in window&&Notification.permission=='granted'){bildirimKur();setTimeout(()=>swMesaj('bildir'),1500);}
   }).catch(()=>{});
 }

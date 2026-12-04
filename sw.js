@@ -1,5 +1,5 @@
 // Hatır Sor – service worker: çevrimdışı çalışma + günlük hatırlatma bildirimi
-const SURUM = 'hatirsor-v18';
+const SURUM = 'hatirsor-v19';
 const KABUK = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png'];
 
 self.addEventListener('install', e => {
@@ -12,7 +12,9 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  e.respondWith(fetch(r).then(res => {
+  // Sayfanın kendisi tarayıcı önbelleğini atlayarak alınır; böylece güncelleme hemen gelir
+  const sayfa = r.mode === 'navigate' || /\/(index\.html)?$/.test(new URL(r.url).pathname);
+  e.respondWith((sayfa ? fetch(r.url, { cache: 'no-cache' }) : fetch(r)).then(res => {
     const kopya = res.clone();
     caches.open(SURUM).then(c => c.put(r, kopya));
     return res;
